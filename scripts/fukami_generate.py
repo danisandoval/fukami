@@ -30,8 +30,26 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 GEN = ROOT / "generated/rr5"
 REF_PUBLIC = ROOT / "config/rr5"
+
+# Game editions. The USA release (SLUS_200.02) is the default and keeps its references in config/rr5;
+# every other edition describes itself in config/editions/<id>/edition.json (see docs/pal-edition.md).
+EDITION = {"id": "usa", "title": "Ridge Racer V (USA), SLUS-20002", "elf_name": "SLUS_200.02",
+           "config": None, "rand_stub": None, "native_functions": None}
+
+
+def load_edition(name: str) -> None:
+    global REF_PUBLIC, RAND_STUB_DECL
+    if name == "usa":
+        return
+    path = ROOT / "config/editions" / name / "edition.json"
+    if not path.is_file():
+        die(f"unknown edition {name!r} (no {path.relative_to(ROOT)})")
+    EDITION.update(json.loads(path.read_text()))
+    REF_PUBLIC = ROOT / EDITION["references"]
+    RAND_STUB_DECL = EDITION["rand_stub_decl"]
 
 # Reference file names in config/rr5 (public) and where each one lives inside generated/rr5.
 REF_FILES = {
@@ -77,21 +95,21 @@ def reference(name: str) -> Path:
 
 
 def find_elf(explicit: Path | None) -> Path:
+    elf_name = EDITION["elf_name"]
     candidates = [explicit] if explicit else [
-        Path.home() / "Library/Application Support/Fukami/disc/SLUS_200.02",
-        Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "Fukami/disc/SLUS_200.02",
+        Path.home() / "Library/Application Support/Fukami/disc" / elf_name,
+        Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "Fukami/disc" / elf_name,
         ROOT / "local/rrv_boot.elf",
     ]
     for c in candidates:
         if c and c.is_file():
             return c.resolve()
-    die("no SLUS_200.02 found: pass --elf PATH (the unpacked file from your Ridge Racer V USA disc; "
+    die(f"no {elf_name} found: pass --elf PATH (the unpacked boot file of your {EDITION['title']} disc; "
         "Fukami.app unpacks it to Application Support on first launch)")
 
 
 def verify(elf: Path | None = None) -> dict:
     """verify_owned_source plus the byte-exact checks of the derived VU and native files."""
-    sys.path.insert(0, str(ROOT / "scripts"))
     import verify_owned_source  # noqa: PLC0415
     summary = verify_owned_source.verify(ROOT)
     ref = {k: json.loads(reference(k).read_text()) for k in ("vu-manifest.json", "vu-programs.json", "native-manifest.json")}
@@ -136,7 +154,13 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="replace an existing generated/rr5 (public checkouts)")
     ap.add_argument("--verify-only", action="store_true", help="only check the existing generated/rr5")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--edition", default="usa", help="game edition: usa (default) or an id from config/editions")
+    ap.add_argument("--bootstrap", action="store_true",
+                    help="maintainers adding an edition: write its reference manifests from this generation")
     args = ap.parse_args()
+    load_edition(args.edition)
+    if args.bootstrap and EDITION["id"] == "usa":
+        die("--bootstrap is only for new editions; the USA references are fixed")
 
     if args.verify_only or ((GEN / "output").is_dir() and not args.force):
         if not (GEN / "output").is_dir():
@@ -152,11 +176,12 @@ def main() -> int:
         die("generated/rr5 is tracked in this repository; regenerate with scripts/reextract_game_source.py "
             "(see generated/rr5/README.md)")
     elf = find_elf(args.elf)
-    want = json.loads(reference("source-manifest.json").read_text())["game_input"]["sha256"]
+    want = (EDITION["elf_sha256"] if args.bootstrap
+            else json.loads(reference("source-manifest.json").read_text())["game_input"]["sha256"])
     got = sha256(elf)
     if got != want:
-        die(f"{elf} is not the supported ELF (sha256 {got[:16]}... != {want[:16]}...). Only the USA release, "
-            "SLUS_200.02 of Ridge Racer V, is supported.")
+        die(f"{elf} is not the supported ELF (sha256 {got[:16]}... != {want[:16]}...). This edition is "
+            f"{EDITION['title']} ({EDITION['elf_name']}); other editions: --edition (config/editions).")
     say(f"ELF ok: {elf}")
 
     work = args.work.resolve()
@@ -169,8 +194,11 @@ def main() -> int:
     extract = work / "extract"
     if extract.exists():
         shutil.rmtree(extract)
+    edition_args = []
+    if EDITION["config"]:
+        edition_args = ["--config", ROOT / EDITION["config"], "--rand-stub", EDITION["rand_stub"]]
     run([sys.executable, ROOT / "scripts/reextract_game_source.py", "--recompiler-build", build,
-         "--elf", elf, "--run-dir", extract])
+         "--elf", elf, "--run-dir", extract, *edition_args])
 
     stage = ROOT / "generated/rr5.partial"
     if stage.exists():
@@ -182,6 +210,8 @@ def main() -> int:
     for name, rel in REF_FILES.items():
         if name in ("vu-manifest.json", "vu-programs.json"):
             continue  # produced by the VU generators below, then compared with the reference
+        if args.bootstrap:
+            continue  # written from this generation below
         shutil.copy2(reference(name), stage / rel)
 
     # The generators read and write generated/rr5, so move the staged tree into place first.
@@ -192,8 +222,16 @@ def main() -> int:
     try:
         run([sys.executable, ROOT / "tools/vu-aot/vu_aot_gen.py", "--elf", elf, "--output", GEN / "vu"])
         run([sys.executable, ROOT / "tools/vu-aot/vu_prog_gen.py", "--elf", elf, "--output", GEN / "vu"])
-        run([sys.executable, ROOT / "tools/ee-native/ee_native_gen.py", "--generation", GEN,
-             "--output", GEN / "native", "--from-manifest", reference("native-manifest.json")])
+        if args.bootstrap:
+            import make_edition_references  # noqa: PLC0415  (scripts/ is on sys.path via verify())
+            make_edition_references.write_references(EDITION, build, extract)
+            native = ROOT / EDITION["native_functions"]
+            run([sys.executable, ROOT / "tools/ee-native/ee_native_gen.py", "--generation", GEN,
+                 "--output", GEN / "native", *native.read_text().split()])
+            shutil.copy2(GEN / "native/manifest.json", REF_PUBLIC / "native-manifest.json")
+        else:
+            run([sys.executable, ROOT / "tools/ee-native/ee_native_gen.py", "--generation", GEN,
+                 "--output", GEN / "native", "--from-manifest", reference("native-manifest.json")])
         summary = verify(elf)
     except (subprocess.CalledProcessError, SystemExit):
         broken = ROOT / "generated/rr5.failed"

@@ -40,7 +40,12 @@ def main() -> int:
     parser.add_argument("--recompiler-build", type=Path, required=True)
     parser.add_argument("--elf", type=Path, required=True, help="the user-owned SLUS_200.02 / rrv_boot.elf")
     parser.add_argument("--run-dir", type=Path, required=True, help="new directory for config, logs and output")
+    parser.add_argument("--config", type=Path, default=None,
+                        help="the edition's recompiler config (default: config/rrv.toml, the USA release)")
+    parser.add_argument("--rand-stub", default=None, metavar="ENTRY",
+                        help='the edition\'s guest rand stub, e.g. "rand@0x002D5F40" (default: the USA one)')
     args = parser.parse_args()
+    rand_stub = f'  "{args.rand_stub}",\n' if args.rand_stub else GUEST_RAND_STUB
     run = args.run_dir.resolve()
     if run.exists() and any(run.iterdir()):
         raise SystemExit(f"run directory must be new or empty: {run}")
@@ -56,11 +61,11 @@ def main() -> int:
         subprocess.run([str(analyzer), str(elf), str(run / "analyzer.toml")],
                        stdout=log, stderr=subprocess.STDOUT, check=True, cwd=ROOT)
     config = run / "rrv.toml"
-    materialize_config(elf, run / "output", config)
+    materialize_config(elf, run / "output", config, args.config.resolve() if args.config else None)
     text = config.read_text()
-    if text.count(GUEST_RAND_STUB) != 1:
+    if text.count(rand_stub) != 1:
         raise SystemExit("effective config must list the rand stub exactly once")
-    config.write_text(text.replace(GUEST_RAND_STUB, "", 1))
+    config.write_text(text.replace(rand_stub, "", 1))
     with (run / "recompiler.log").open("w") as log:
         subprocess.run([str(recompiler), str(config)], stdout=log, stderr=subprocess.STDOUT,
                        check=True, cwd=ROOT)

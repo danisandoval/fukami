@@ -1,0 +1,11 @@
+{
+ "id": "pal",
+ "title": "Ridge Racer V (Europe), SCES-50000",
+ "elf_name": "SCES_500.00",
+ "elf_sha256": "d0891738a1bd7626acdad190a8d2f79d2ea6b21a85d66220718b4eb83c449c54",
+ "config": "config/editions/pal/rrv.toml",
+ "references": "config/editions/pal",
+ "rand_stub": "rand@0x002D7F48",
+ "rand_stub_decl": "void sub_002D7F48_0x2d7f48(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime);",
+ "native_functions": "config/editions/pal/native-functions.txt"
+}

@@ -82,8 +82,8 @@ def cmake_cache_value(cache: pathlib.Path, key: str) -> str:
 
 
 def materialize_config(input_path: pathlib.Path, output_path: pathlib.Path,
-                       destination: pathlib.Path) -> None:
-    text = CONFIG.read_text(encoding="utf-8")
+                       destination: pathlib.Path, config: pathlib.Path | None = None) -> None:
+    text = (config or CONFIG).read_text(encoding="utf-8")
     text, input_count = re.subn(
         r'(?m)^input\s*=\s*"[^"]*"$',
         f'input = "{display_path(input_path)}"', text, count=1)
