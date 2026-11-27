@@ -996,7 +996,7 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
                         if (matrixTrace && vuMatrixTraceWatch(destVec))
                         {
                             const auto *dst = reinterpret_cast<const uint32_t *>(m_vu1Data + destOff);
-                            const uint32_t phase = m_rdram ? *reinterpret_cast<const uint32_t *>(m_rdram + 0x334E94u) : 0xffffffffu;
+                            const uint32_t phase = m_rdram ? *reinterpret_cast<const uint32_t *>(m_rdram + 0x33D694u) : 0xffffffffu;
                             std::fprintf(stderr,
                                          "[vif-matrix-write] phase=%u dest=%03x opcode=%02x src=%08x/%08x/%08x/%08x dst=%08x/%08x/%08x/%08x\n",
                                          phase, destVec, opcode,
@@ -1067,7 +1067,7 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
                         uint32_t raw[4] = {0u, 0u, 0u, 0u};
                         if (decoded)
                             std::memcpy(raw, srcVec, std::min<uint32_t>(bytesPerVector, sizeof(raw)));
-                        const uint32_t phase = m_rdram ? *reinterpret_cast<const uint32_t *>(m_rdram + 0x334E94u) : 0xffffffffu;
+                        const uint32_t phase = m_rdram ? *reinterpret_cast<const uint32_t *>(m_rdram + 0x33D694u) : 0xffffffffu;
                         const size_t packetOffset = (m_vif1TraceDataBase && srcVec >= m_vif1TraceDataBase)
                             ? static_cast<size_t>(srcVec - m_vif1TraceDataBase) : 0u;
                         uint32_t guestSource = 0xffffffffu;

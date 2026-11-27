@@ -1295,7 +1295,7 @@ void PS2Memory::write32(uint32_t address, uint32_t value)
     else if (physAddr >= PS2_VU1_CODE_BASE && physAddr + sizeof(uint32_t) <= PS2_VU1_CODE_BASE + PS2_VU1_CODE_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 32u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 32u, read32(0x33D694u));
         if (eeVuWritesEnabled())
         {
             storeScalar<uint32_t>(m_vu1Code, physAddr - PS2_VU1_CODE_BASE,
@@ -1306,7 +1306,7 @@ void PS2Memory::write32(uint32_t address, uint32_t value)
     else if (physAddr >= PS2_VU1_DATA_BASE && physAddr + sizeof(uint32_t) <= PS2_VU1_DATA_BASE + PS2_VU1_DATA_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 32u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 32u, read32(0x33D694u));
         if (eeVuWritesEnabled())
             storeScalar<uint32_t>(m_vu1Data, physAddr - PS2_VU1_DATA_BASE,
                                   PS2_VU1_DATA_SIZE, value, "write32 vu1 data", address);
@@ -1314,7 +1314,7 @@ void PS2Memory::write32(uint32_t address, uint32_t value)
     else if (physAddr >= PS2_VU0_DATA_BASE && physAddr + sizeof(uint32_t) <= PS2_VU0_DATA_BASE + PS2_VU0_DATA_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 32u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 32u, read32(0x33D694u));
         storeScalar<uint32_t>(m_vu0Data, physAddr - PS2_VU0_DATA_BASE,
                               PS2_VU0_DATA_SIZE, value, "write32 vu0 data", address);
     }
@@ -1414,7 +1414,7 @@ void PS2Memory::write128(uint32_t address, __m128i value)
     else if (physAddr >= PS2_VU1_CODE_BASE && physAddr + sizeof(__m128i) <= PS2_VU1_CODE_BASE + PS2_VU1_CODE_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 128u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 128u, read32(0x33D694u));
         if (eeVuWritesEnabled() && m_vu1Code)
         {
             _mm_storeu_si128(reinterpret_cast<__m128i *>(&m_vu1Code[physAddr - PS2_VU1_CODE_BASE]), value);
@@ -1424,14 +1424,14 @@ void PS2Memory::write128(uint32_t address, __m128i value)
     else if (physAddr >= PS2_VU1_DATA_BASE && physAddr + sizeof(__m128i) <= PS2_VU1_DATA_BASE + PS2_VU1_DATA_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 128u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 128u, read32(0x33D694u));
         if (eeVuWritesEnabled() && m_vu1Data)
             _mm_storeu_si128(reinterpret_cast<__m128i *>(&m_vu1Data[physAddr - PS2_VU1_DATA_BASE]), value);
     }
     else if (physAddr >= PS2_VU0_DATA_BASE && physAddr + sizeof(__m128i) <= PS2_VU0_DATA_BASE + PS2_VU0_DATA_SIZE)
     {
         ownerFenceForVuWriteV1(physAddr);
-        rrvNoteVuMemWrite(physAddr, 128u, read32(0x334E94u));
+        rrvNoteVuMemWrite(physAddr, 128u, read32(0x33D694u));
         _mm_storeu_si128(reinterpret_cast<__m128i *>(&m_vu0Data[physAddr - PS2_VU0_DATA_BASE]), value);
     }
     else
@@ -2353,7 +2353,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                     }
 
                     if (girlGifFlattenedDumpEnabled() && channelBase == 0x1000A000u &&
-                        (bootGifInitialTadr == 0x003472a0u || bootGifInitialTadr == 0x00347180u) &&
+                        (bootGifInitialTadr == 0x0034faa0u || bootGifInitialTadr == 0x0034f980u) &&
                         tagsProcessed >= 100 && chainBuf.size() >= 1000000u)
                     {
                         static std::atomic<bool> dumpedGirlVifStream{false};
@@ -3222,7 +3222,7 @@ void PS2Memory::processPendingTransfers()
         if (m_heldVif1Transfers.empty() && !m_pendingVif1Transfers.empty())
         {
             m_heldVif1Tick = ps2_syscalls::GetCurrentVSyncTick();
-            rrvNoteGifLatencyHold(read32(0x334E94u));
+            rrvNoteGifLatencyHold(read32(0x33D694u));
         }
         for (auto &p : m_pendingVif1Transfers)
             m_heldVif1Transfers.push_back(std::move(p));
@@ -3551,7 +3551,7 @@ void PS2Memory::submitGifPacket(GifPathId pathId, const uint8_t *data, uint32_t 
         uint64_t tagLo = 0u;
         std::memcpy(&tagLo, data, sizeof(tagLo));
         const uint32_t nloop = static_cast<uint32_t>(tagLo & 0x7FFFu);
-        const uint32_t phase = read32(0x334E94u);
+        const uint32_t phase = read32(0x33D694u);
         if (nloop == 19u && phase < kFlagAM1PhaseCount)
             s_flagAM1Clear320[phase].fetch_add(1u, std::memory_order_relaxed);
     }
@@ -4094,7 +4094,7 @@ void PS2Memory::processPendingTransfersStreamV1()
         if (heldCount == 0u && !m_pendingVif1Transfers.empty())
         {
             m_heldVif1Tick = ps2_syscalls::GetCurrentVSyncTick();
-            rrvNoteGifLatencyHold(read32(0x334E94u));
+            rrvNoteGifLatencyHold(read32(0x33D694u));
         }
         bool vif1Normal = false;
         bytes += transferBytes(m_pendingVif1Transfers, vif1Normal);

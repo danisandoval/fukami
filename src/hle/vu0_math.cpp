@@ -69,7 +69,7 @@ void traceMat4Write(uint8_t* rdram, R5900Context* ctx, const char* origin,
     uint32_t raw[16]{};
     std::memcpy(raw, in, sizeof(raw));
     uint32_t phase = 0xffffffffu;
-    if (rdram) std::memcpy(&phase, rdram + 0x334E94u, sizeof(phase));
+    if (rdram) std::memcpy(&phase, rdram + 0x33D694u, sizeof(phase));
     std::fprintf(stderr,
                  "[vu0-hle-matrix] phase=%u origin=%s pc=%08x ra=%08x dst=%08x "
                  "q0=%08x/%08x/%08x/%08x q1=%08x/%08x/%08x/%08x\n",
@@ -84,7 +84,7 @@ void traceMulInputs(uint8_t* rdram, R5900Context* ctx, uint32_t dst,
     std::memcpy(x, m1, sizeof(x));
     std::memcpy(y, m2, sizeof(y));
     uint32_t phase = 0xffffffffu;
-    if (rdram) std::memcpy(&phase, rdram + 0x334E94u, sizeof(phase));
+    if (rdram) std::memcpy(&phase, rdram + 0x33D694u, sizeof(phase));
     std::fprintf(stderr,
                  "[vu0-hle-input] phase=%u ra=%08x dst=%08x a=%08x "
                  "aq=%08x/%08x/%08x/%08x,%08x/%08x/%08x/%08x,%08x/%08x/%08x/%08x,%08x/%08x/%08x/%08x "

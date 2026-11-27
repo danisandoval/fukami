@@ -83,7 +83,7 @@ void gate3SyncV(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) {
     runtime->gate3DiagSyncVV1(ctx,true);
     const uint32_t gp=getRegU32(ctx,28);
     const auto load=[&](uint32_t address){uint32_t value;std::memcpy(&value,getMemPtr(rdram,address),4);return value;};
-    if(load(gp-0x5c80u)!=0)
+    if(load(gp-0x5a80u)!=0)
         throw std::logic_error("Gate3 SyncV alternate syscall-73 FIELD binding unresolved");
     runtime->gate3HardwareV1();
     auto& owner=runtime->gate3TemporalV1();

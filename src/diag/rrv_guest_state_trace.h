@@ -57,8 +57,8 @@ struct Scene
 
 inline Scene scene(const uint8_t *rdram)
 {
-    Scene s{read32(rdram, 0x334E94u), 0xFFFFFFFFu, 0xFFFFFFFFu};
-    const uint32_t cursor = read32(rdram, 0x3348ACu);
+    Scene s{read32(rdram, 0x33D694u), 0xFFFFFFFFu, 0xFFFFFFFFu};
+    const uint32_t cursor = read32(rdram, 0x33D0A4u);
     if (cursor && !(cursor & 3u) && cursor <= 0x01FFFFF8u)
     {
         s.script = read32(rdram, cursor);
@@ -86,10 +86,10 @@ inline void dispatch(uint8_t *rdram, R5900Context *ctx, uint32_t pc)
     const uint64_t submits = g_gsSubmits.load(std::memory_order_relaxed);
     const uint64_t bytes = g_gsBytes.load(std::memory_order_relaxed);
     const uint64_t vsyncs = g_vsyncs.load(std::memory_order_relaxed);
-    const uint32_t selector = read32(rdram, 0x334E04u);
+    const uint32_t selector = read32(rdram, 0x33D604u);
     const uint32_t major = selector >> 16;
     const uint32_t minor = selector & 0xFFFFu;
-    const uint32_t table = read32(rdram, 0x002F2A28u + major * 4u);
+    const uint32_t table = read32(rdram, 0x002F4A90u + major * 4u);
     const uint32_t resolved = read32(rdram, table + minor * 4u);
     std::fprintf(f,
         "kind=dispatch seq=%llu pc=%08x phase=%u script=%u step=%u flag=%u aux=%u selector=%08x major=%u minor=%u table=%08x target=%08x resolved=%08x "
@@ -98,17 +98,17 @@ inline void dispatch(uint8_t *rdram, R5900Context *ctx, uint32_t pc)
         "h_334db8=%08x h_334dbc=%08x h_334e00=%08x h_334e8c=%08x h_334e90=%08x h_334e98=%08x h_state=%08x h_mask=%08x h_334f00=%08x "
         "gs_submits=%llu gs_bytes=%llu vsyncs=%llu d_submits=%llu d_bytes=%llu d_vsyncs=%llu\n",
         static_cast<unsigned long long>(++seq), pc, sc.phase, sc.script, sc.step,
-        read32(rdram, 0x334DE4u), read32(rdram, 0x334DC8u), selector, major, minor, table,
+        read32(rdram, 0x33D5E4u), read32(rdram, 0x33D5C8u), selector, major, minor, table,
         GPR_U32(ctx, 4), resolved, GPR_U32(ctx, 2), GPR_U32(ctx, 3),
         GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7),
         GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11),
         GPR_U32(ctx, 16), GPR_U32(ctx, 17), GPR_U32(ctx, 18), GPR_U32(ctx, 19), GPR_U32(ctx, 31),
-        read16(rdram, 0x3683A0u), read32(rdram, 0x334BA0u), read32(rdram, 0x334BA4u),
-        read32(rdram, 0x334D70u), read32(rdram, 0x334D74u), read32(rdram, 0x334D78u),
-        read32(rdram, 0x334D88u), read32(rdram, 0x334D8Cu), read32(rdram, 0x334DB8u),
-        read32(rdram, 0x334DBCu), read32(rdram, 0x334E00u), read32(rdram, 0x334E8Cu),
-        read32(rdram, 0x334E90u), read32(rdram, 0x334E98u), read32(rdram, 0x334EA0u),
-        read32(rdram, 0x334EC0u), read32(rdram, 0x334F00u),
+        read16(rdram, 0x370BA0u), read32(rdram, 0x33D3A0u), read32(rdram, 0x33D3A4u),
+        read32(rdram, 0x33D574u), read32(rdram, 0x33D578u), read32(rdram, 0x33D57Cu),
+        read32(rdram, 0x33D58Cu), read32(rdram, 0x33D590u), read32(rdram, 0x33D5B8u),
+        read32(rdram, 0x33D5BCu), read32(rdram, 0x33D600u), read32(rdram, 0x33D68Cu),
+        read32(rdram, 0x33D690u), read32(rdram, 0x33D698u), read32(rdram, 0x33D6A0u),
+        read32(rdram, 0x33D6C0u), read32(rdram, 0x33D700u),
         static_cast<unsigned long long>(submits), static_cast<unsigned long long>(bytes),
         static_cast<unsigned long long>(vsyncs), static_cast<unsigned long long>(submits - prevSubmits),
         static_cast<unsigned long long>(bytes - prevBytes), static_cast<unsigned long long>(vsyncs - prevVsyncs));
@@ -127,7 +127,7 @@ inline void flagWrite(uint8_t *rdram, R5900Context *ctx, uint32_t pc, uint32_t n
     std::fprintf(f,
         "kind=flag_write seq=%llu pc=%08x phase=%u script=%u step=%u old=%u new=%u selector=%08x a0=%08x a1=%08x a2=%08x a3=%08x t8=%08x ra=%08x vsyncs=%llu\n",
         static_cast<unsigned long long>(++seq), pc, sc.phase, sc.script, sc.step,
-        read32(rdram, 0x334DE4u), next, read32(rdram, 0x334E04u),
+        read32(rdram, 0x33D5E4u), next, read32(rdram, 0x33D604u),
         GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7),
         GPR_U32(ctx, 24), GPR_U32(ctx, 31),
         static_cast<unsigned long long>(g_vsyncs.load(std::memory_order_relaxed)));
@@ -153,7 +153,7 @@ inline void mulMatrix(uint8_t *rdram, R5900Context *ctx, const char *edge)
     std::fprintf(f, "kind=mulmatrix seq=%llu edge=%s phase=%u script=%u step=%u ra=%08x a0=%08x a1=%08x a2=%08x ",
                  static_cast<unsigned long long>(++seq), edge, sc.phase, sc.script, sc.step,
                  GPR_U32(ctx, 31), GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6));
-    for (const uint32_t base : {0x01DE0E30u, 0x01DE0CE0u, 0x01DE0D20u})
+    for (const uint32_t base : {0x01DE9630u, 0x01DE94E0u, 0x01DE9520u})
     {
         std::fprintf(f, "base%08x=", base);
         for (uint32_t i = 0; i < 16; i++)
@@ -195,7 +195,7 @@ inline void inversMatrix(uint8_t *rdram, R5900Context *ctx, const char *edge)
     {
         std::fprintf(f, "dst01e24e80=");
         for (uint32_t i = 0; i < 16; i++)
-            std::fprintf(f, "%s%08x", i ? "/" : "", read32(rdram, 0x01E24E80u + i * 4u));
+            std::fprintf(f, "%s%08x", i ? "/" : "", read32(rdram, 0x01E2D680u + i * 4u));
     }
     std::fputc('\n', f);
 }
@@ -256,9 +256,9 @@ inline void path(uint8_t *rdram, R5900Context *ctx, uint32_t pc)
         "p6_index=%08x p6_counter=%08x flush_root=%08x root_word=%08x state=%08x mask=%08x vsyncs=%llu\n",
         static_cast<unsigned long long>(++seq), pc, sc.phase, sc.script, sc.step,
         a0, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), GPR_U32(ctx, 2),
-        GPR_U32(ctx, 3), GPR_U32(ctx, 16), GPR_U32(ctx, 31), read32(rdram, 0x334F80u),
-        read32(rdram, 0x334EC4u), read32(rdram, 0x334DE8u), read32(rdram, a0),
-        read32(rdram, 0x334EA0u), read32(rdram, 0x334EC0u),
+        GPR_U32(ctx, 3), GPR_U32(ctx, 16), GPR_U32(ctx, 31), read32(rdram, 0x33D780u),
+        read32(rdram, 0x33D6C4u), read32(rdram, 0x33D5E8u), read32(rdram, a0),
+        read32(rdram, 0x33D6A0u), read32(rdram, 0x33D6C0u),
         static_cast<unsigned long long>(g_vsyncs.load(std::memory_order_relaxed)));
 }
 } // namespace rrv::guesttrace

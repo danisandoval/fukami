@@ -452,10 +452,10 @@ __attribute__((noinline)) inline void ps2TraceGuestWriteArmed(uint8_t *rdram,
     const uint32_t sp = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[29], 0)) : 0u;
     const uint32_t s1 = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[17], 0)) : 0u;
     const uint32_t s3 = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[19], 0)) : 0u;
-    const uint32_t phase = static_cast<uint32_t>(rdram[0x334E94u]) |
-                           (static_cast<uint32_t>(rdram[0x334E95u]) << 8) |
-                           (static_cast<uint32_t>(rdram[0x334E96u]) << 16) |
-                           (static_cast<uint32_t>(rdram[0x334E97u]) << 24);
+    const uint32_t phase = static_cast<uint32_t>(rdram[0x33D694u]) |
+                           (static_cast<uint32_t>(rdram[0x33D695u]) << 8) |
+                           (static_cast<uint32_t>(rdram[0x33D696u]) << 16) |
+                           (static_cast<uint32_t>(rdram[0x33D697u]) << 24);
 
     auto flags = std::cout.flags();
     std::cout << "[watch:path-write] #" << (logIndex + 1u)

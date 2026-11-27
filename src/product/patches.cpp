@@ -154,16 +154,16 @@ static bool vu0NormalizeStub() {
 }
 
 static void patch_0x2ca2e0(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    if (ctx->pc == 0x2CA2E0u)
+    if (ctx->pc == 0x2CC2E8u)
         rrv::guesttrace::normalize(rdram, ctx, "in");
     const uint32_t ra = GPR_U32(ctx, 31);
     if (vu0NormalizeStub())
-        sub_002CA2E0_0x2ca2e0(rdram, ctx, runtime);
+        sub_002CC2E8_0x2cc2e8(rdram, ctx, runtime);
     else {
         runtime->gate3ChargeNamedHleV1(ctx, "patch:0x2ca2e0");
         rrv_hle::vu0Normalize(rdram, ctx, runtime);
     }
-    if (ra == 0x2CA88Cu || ra == 0x2CA89Cu)
+    if (ra == 0x2CC894u || ra == 0x2CC8A4u)
         rrv::guesttrace::normalize(rdram, ctx, "out");
 }
 
@@ -176,7 +176,7 @@ static void patch_0x2ca298(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         return e && std::string_view(e) == "generated";
     }();
     if (useGenerated)
-        sub_002CA298_0x2ca298(rdram, ctx, runtime);
+        sub_002CC2A0_0x2cc2a0(rdram, ctx, runtime);
     else {
         runtime->gate3ChargeNamedHleV1(ctx, "patch:0x2ca298");
         rrv_hle::vu0OuterProduct(rdram, ctx, runtime);
@@ -194,28 +194,28 @@ static void patch_0x2ca220(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         return e && std::string_view(e) == "raw";
     }();
     if (raw || !rrv_hle::vu0ApplyMatrixHasNonFinite(rdram, ctx))
-        sub_002CA220_0x2ca220(rdram, ctx, runtime);
+        sub_002CC228_0x2cc228(rdram, ctx, runtime);
     else
         rrv_hle::vu0ApplyMatrixClamped(rdram, ctx, runtime);
 }
 
 static void patch_0x2ca360(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const bool entry = (ctx->pc == 0x2CA360u);
+    const bool entry = (ctx->pc == 0x2CC368u);
     if (entry)
         rrv::guesttrace::inversMatrix(rdram, ctx, "in");
     const uint32_t ra = GPR_U32(ctx, 31);
-    vu0MatrixOp<sub_002CA360_0x2ca360, rrv_hle::vu0InversMatrix>("invers", "patch:0x2ca360", rdram, ctx, runtime);
-    if (ra == 0x2CA8C8u && ctx->pc == ra)
+    vu0MatrixOp<sub_002CC368_0x2cc368, rrv_hle::vu0InversMatrix>("invers", "patch:0x2ca360", rdram, ctx, runtime);
+    if (ra == 0x2CC8D0u && ctx->pc == ra)
         rrv::guesttrace::inversMatrix(rdram, ctx, "out");
 }
 static void patch_0x2ca498(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    vu0MatrixOp<sub_002CA498_0x2ca498, rrv_hle::vu0TransMatrix>("trans", "patch:0x2ca498", rdram, ctx, runtime);
+    vu0MatrixOp<sub_002CC4A0_0x2cc4a0, rrv_hle::vu0TransMatrix>("trans", "patch:0x2ca498", rdram, ctx, runtime);
 }
 static void patch_0x2ca8e8(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    vu0MatrixOp<sub_002CA8E8_0x2ca8e8, rrv_hle::vu0NormalLightMatrix>("normallight", "patch:0x2ca8e8", rdram, ctx, runtime);
+    vu0MatrixOp<sub_002CC8F0_0x2cc8f0, rrv_hle::vu0NormalLightMatrix>("normallight", "patch:0x2ca8e8", rdram, ctx, runtime);
 }
 static void patch_0x2ca9a0(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    vu0MatrixOp<sub_002CA9A0_0x2ca9a0, rrv_hle::vu0LightColorMatrix>("lightcolor", "patch:0x2ca9a0", rdram, ctx, runtime);
+    vu0MatrixOp<sub_002CC9A8_0x2cc9a8, rrv_hle::vu0LightColorMatrix>("lightcolor", "patch:0x2ca9a0", rdram, ctx, runtime);
 }
 
 enum class P7MulImpl { Hle, Rtz, Generated };
@@ -317,7 +317,7 @@ constexpr auto patch_0x2cea28 =
 // i.e. the runtime's host std::sin/std::cos implementations. Both arms are host
 // trig; the candidate changes rounding mode and multiply order, nothing else.
 static void patch_0x2ca7c0(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    if (ctx->pc == 0x2CA7C0u)
+    if (ctx->pc == 0x2CC7C8u)
         rrv::guesttrace::rotMatrix(rdram, ctx);
     if (!p7RotGenerated() && !vu0Generated("rot")) {
         runtime->gate3ChargeNamedHleV1(ctx, "patch:0x2ca7c0");
@@ -325,14 +325,14 @@ static void patch_0x2ca7c0(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         return;
     }
     const ScopedVu0Rounding rounding;
-    sub_002CA7C0_0x2ca7c0(rdram, ctx, runtime);
+    sub_002CC7C8_0x2cc7c8(rdram, ctx, runtime);
 }
 
 // sceVu0MulMatrix (0x2CA250). The `in`/`out` records are format-matched to the
 // scratch PCSX2 oracle's hooks at guest 0x2CA250 and 0x23E80C, so the two
 // traces diff line-for-line at the phase-7 matrix boundary.
 static void patch_0x2ca250(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const bool entry = (ctx->pc == 0x2CA250u);
+    const bool entry = (ctx->pc == 0x2CC258u);
     if (entry)
         rrv::guesttrace::mulMatrix(rdram, ctx, "in");
     const uint32_t ra = GPR_U32(ctx, 31);
@@ -343,7 +343,7 @@ static void patch_0x2ca250(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         break;
     case P7MulImpl::Generated: {
         const ScopedVu0Rounding rounding;
-        sub_002CA250_0x2ca250(rdram, ctx, runtime);
+        sub_002CC258_0x2cc258(rdram, ctx, runtime);
         break;
     }
     case P7MulImpl::Hle:
@@ -356,7 +356,7 @@ static void patch_0x2ca250(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     // emit it for that return address only. a0/a1/a2 in an `out` record are the
     // guest's post-call registers on PCSX2 but untouched under an HLE arm —
     // compare the base dumps, not the argument registers.
-    if (ra == 0x23E80Cu && ctx->pc == ra)
+    if (ra == 0x23F1DCu && ctx->pc == ra)
         rrv::guesttrace::mulMatrix(rdram, ctx, "out");
 }
 
@@ -372,7 +372,7 @@ static void patch_0x294460(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     // When called via rpcInvokeFunction, $ra = 0x00FFF000 (sentinel).
     // Setting ctx->pc = $ra lets the mini-interpreter exit with Returned.
     SET_GPR_S32(ctx, 2, 1);
-    WRITE32(ADD32(GPR_U32(ctx, 28), static_cast<uint32_t>(-22056)), 1u);
+    WRITE32(ADD32(GPR_U32(ctx, 28), static_cast<uint32_t>(-21536)), 1u);
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
@@ -463,7 +463,7 @@ static void patch_0x2c33b8(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
 // VBlank counter. Keep the diagnostic and FLAG_A controls below, then execute
 // the original finite poll with modeled instruction time and real DMA service.
 static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    constexpr uint32_t kDmaStage = 0x346E84u;
+    constexpr uint32_t kDmaStage = 0x34F684u;
     const auto instruction = [&](uint32_t pc) {
         ctx->pc = pc;
         // The branch and its delay slot are one checkpoint unit.
@@ -471,8 +471,8 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         runtime->gate3BeginInstructionV1(ctx);
     };
 
-    const bool resumingPoll = ctx->pc == 0x220120u;
-    const bool resumingAfterSyncPath = ctx->pc == 0x220114u;
+    const bool resumingPoll = ctx->pc == 0x220160u;
+    const bool resumingAfterSyncPath = ctx->pc == 0x220154u;
     static const bool frameBarrierDiag = [] {
         const char* value = std::getenv("RRV_FRAME_BARRIER_DIAG");
         return value && value[0] != '\0' && value[0] != '0';
@@ -483,17 +483,17 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
 
     // Preserve the original prologue and sceGsSyncPath(0) call. The real stub
     // services pending transfers; its result is not the stage-5 predicate.
-    instruction(0x220100u);
+    instruction(0x220140u);
     SET_GPR_S32(ctx, 29, (int32_t)ADD32(GPR_U32(ctx, 29), 4294967280u));
-    instruction(0x220104u);
+    instruction(0x220144u);
     SET_GPR_U64(ctx, 4, 0u);
-    instruction(0x220108u);
+    instruction(0x220148u);
     WRITE64(GPR_U32(ctx, 29), GPR_U64(ctx, 31));
-    instruction(0x22010Cu);
-    SET_GPR_U32(ctx, 31, 0x220114u);
+    instruction(0x22014Cu);
+    SET_GPR_U32(ctx, 31, 0x220154u);
     ctx->in_delay_slot = true;
-    ctx->branch_pc = 0x22010Cu;
-    instruction(0x220110u);
+    ctx->branch_pc = 0x22014Cu;
+    instruction(0x220150u);
     SET_GPR_U64(ctx, 5, 0u);
     ctx->in_delay_slot = false;
     runtime->gate3ChargeNamedHleV1(ctx, "ps2_stubs::sceGsSyncPath");
@@ -524,12 +524,12 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     // boot queue's source table is stable (matching its pointers here re-enables
     // the pin on alternating frames), and it is not yet proven removable in the
     // phase-1 flyover. `RRV_FLAG_A_PIN` below is the scope control.
-    constexpr uint32_t kScenePhase = 0x334E94u;
-    constexpr uint32_t kAttractCursorPtr = 0x3348ACu;
+    constexpr uint32_t kScenePhase = 0x33D694u;
+    constexpr uint32_t kAttractCursorPtr = 0x33D0A4u;
     // The attract character's per-object record array: 44 records of 0x88 bytes,
     // renderable when the signed halfword at +0x82 is zero (PCSX2 at the A2
     // anchor: 33 of 44). Used by the reveal anchor below and by the queue diag.
-    constexpr uint32_t kGirlRecordArray = 0x368500u;
+    constexpr uint32_t kGirlRecordArray = 0x370D00u;
     constexpr uint32_t kGirlRecordStride = 0x88u;
     constexpr uint32_t kGirlRecordEnableOfs = 0x82u;
     constexpr uint32_t kGirlRenderableRecords = 33u;
@@ -557,17 +557,17 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
             char buf[40]{};
             for (int i = 0; i < 32; ++i) buf[i] = (char)rdram[(0x00082010u + i) & 0x01FFFFFFu];
             std::fprintf(stderr, "[boot-argv] [0x82000]=0x%08X str@0x82010=\"%s\" argc[0x335100]=%u argv[0x335104]=0x%08X\n",
-                         READ32(0x00082000u), buf, READ32(0x00335100u), READ32(0x00335104u));
+                         READ32(0x00082000u), buf, READ32(0x0033D900u), READ32(0x0033D904u));
         }
         static uint64_t key = ~0ull;
-        const uint32_t sub   = READ32(0x334EA0u);
-        const uint32_t ready = READ32(0x334F00u);
-        const uint32_t gate  = READ32(0x3683A0u) & 0xFFFFu;
-        const uint32_t scur  = READ32(0x334BA4u);
+        const uint32_t sub   = READ32(0x33D6A0u);
+        const uint32_t ready = READ32(0x33D700u);
+        const uint32_t gate  = READ32(0x370BA0u) & 0xFFFFu;
+        const uint32_t scur  = READ32(0x33D3A4u);
         const uint32_t op    = (scur && scur < 0x02000000u) ? READ32(scur) : 0xFFFFFFFFu;
         // The top-level selector is what the PCSX2 reference reports as `sel`;
         // the demo race is 0x00020005. Keyed on so the log marks its edges.
-        const uint32_t sel   = READ32(0x334E04u);
+        const uint32_t sel   = READ32(0x33D604u);
         static uint32_t selKey = ~0u;
         const uint64_t k = (uint64_t)scenePhase << 48 | (uint64_t)(sub & 0xFFu) << 40 |
                            (uint64_t)(ready != 0) << 39 | (uint64_t)(gate & 0xFFFFu) << 16 |
@@ -592,7 +592,7 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
                 {0x00330000u, 0x00340000u}, {0x01D00000u, 0x01F00000u},
             };
             static int settle = -1, taken = 0;
-            if (READ32(0x334E04u) == 0x00020005u) {
+            if (READ32(0x33D604u) == 0x00020005u) {
                 if (settle < 0) settle = 0; else ++settle;
                 const bool wantZ = (settle == 1   && taken == 0);
                 const bool wantA = (settle == 300 && taken == 1);
@@ -629,7 +629,7 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
                 char* end = nullptr;
                 const uint32_t base = (uint32_t)std::strtoul(memDump, &end, 16);
                 const uint32_t len  = (end && *end == ':') ? (uint32_t)std::strtoul(end + 1, nullptr, 16) : 0u;
-                std::fprintf(stderr, "[memdump] sel=0x%08X phase=%u\n", READ32(0x334E04u), scenePhase);
+                std::fprintf(stderr, "[memdump] sel=0x%08X phase=%u\n", READ32(0x33D604u), scenePhase);
                 for (uint32_t o = 0; o < len; o += 32) {
                     std::fprintf(stderr, "  mem %08x:", base + o);
                     for (uint32_t w = 0; w < 32 && o + w < len; w += 4)
@@ -643,7 +643,7 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
                 const uint32_t bits = READ32(a); float v; std::memcpy(&v, &bits, 4); return v;
             };
             std::fprintf(stderr, "[p39-cam] phase=%u eye=%.3f,%.3f,%.3f\n",
-                         scenePhase, f32(0x01E24EB0u), f32(0x01E24EB4u), f32(0x01E24EB8u));
+                         scenePhase, f32(0x01E2D6B0u), f32(0x01E2D6B4u), f32(0x01E2D6B8u));
         }
     }
 
@@ -782,7 +782,7 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     if (m2NeutralityEnabled) {
         // Selector observation is guest state at this established patch seam.
         // The M2 control arms only on its one-shot non-target -> target edge.
-        const uint32_t selector = READ32(0x334E04u);
+        const uint32_t selector = READ32(0x33D604u);
         rrv::m2neutral::observeSemanticState(
             scenePhase, attractScript, attractStep, selector,
             ps2_syscalls::GetCurrentVSyncTick());
@@ -944,8 +944,8 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     }
 
     if (girlQueueDiagEnabled) {
-        const uint32_t flagA = READ32(0x334DE4u);
-        const uint32_t auxSelector = READ32(0x334DC8u);
+        const uint32_t flagA = READ32(0x33D5E4u);
+        const uint32_t auxSelector = READ32(0x33D5C8u);
         static uint32_t lastPhase = UINT32_MAX;
         static uint32_t lastCursor = UINT32_MAX;
         static uint32_t lastScript = UINT32_MAX;
@@ -977,44 +977,44 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
                    : (flagAPinScope != FlagAPinScope::Boot && !guestOwnsFlagA));
     if (pinThisFrame) {
         const uint32_t gp = GPR_U32(ctx, 28);
-        rrv::guesttrace::flagWrite(rdram, ctx, 0x220100u, 2u); // host pin, not a guest writer
-        WRITE32(ADD32(gp, 4294944628u), 2u); // [gp-0x588C] (FLAG_A) = 2
+        rrv::guesttrace::flagWrite(rdram, ctx, 0x220140u, 2u); // host pin, not a guest writer
+        WRITE32(ADD32(gp, 4294945140u), 2u); // [gp-0x588C] (FLAG_A) = 2
     }
     // Original 0x220114..0x220140 sequence: a finite 0x02000000-poll
     // budget, stage >= 5 success, and timeout return with v1 == 0. A stage
     // write may come only from the guest's DMA/GIF completion route.
-    instruction(0x220114u);
+    instruction(0x220154u);
     SET_GPR_S32(ctx, 4, (int32_t)(52u << 16));
-    instruction(0x220118u);
+    instruction(0x220158u);
     SET_GPR_S32(ctx, 3, (int32_t)(512u << 16));
-    instruction(0x22011Cu); // architectural NOP
+    instruction(0x22015Cu); // architectural NOP
     }
     uint32_t pollIterations = 0u;
     for (;;) {
-        instruction(0x220120u);
+        instruction(0x220160u);
         runtime->memory().processPendingTransfers();
         SET_GPR_S32(ctx, 2, (int32_t)READ32(kDmaStage));
         ++pollIterations;
-        instruction(0x220124u);
+        instruction(0x220164u);
         SET_GPR_U64(ctx, 2, GPR_U64(ctx, 2) < 5u ? 1u : 0u);
-        instruction(0x220128u);
+        instruction(0x220168u);
         const bool stageComplete = GPR_U64(ctx, 2) == 0u;
         ctx->in_delay_slot = true;
-        ctx->branch_pc = 0x220128u;
-        instruction(0x22012Cu);
+        ctx->branch_pc = 0x220168u;
+        instruction(0x22016Cu);
         SET_GPR_U64(ctx, 31, READ64(GPR_U32(ctx, 29)));
         ctx->in_delay_slot = false;
         if (stageComplete) break;
-        instruction(0x220130u);
+        instruction(0x220170u);
         SET_GPR_S32(ctx, 3, (int32_t)ADD32(GPR_U32(ctx, 3), 4294967295u));
-        instruction(0x220134u);
+        instruction(0x220174u);
         const bool keepPolling = GPR_S64(ctx, 3) > 0;
         ctx->in_delay_slot = true;
-        ctx->branch_pc = 0x220134u;
-        instruction(0x220138u); // architectural branch-delay NOP
+        ctx->branch_pc = 0x220174u;
+        instruction(0x220178u); // architectural branch-delay NOP
         ctx->in_delay_slot = false;
         if (!keepPolling) break;
-        ctx->pc = 0x220120u;
+        ctx->pc = 0x220160u;
         if (runtime->shouldPreemptGuestExecution()) return;
     }
 
@@ -1029,7 +1029,7 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         ++pollBuckets[pollIterations <= 8u ? pollIterations : 8u];
         const auto now = std::chrono::steady_clock::now();
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - lastReport).count();
-        const uint32_t scenePhaseForBarrierDiag = READ32(0x334E94u);
+        const uint32_t scenePhaseForBarrierDiag = READ32(0x33D694u);
         if (ms >= 1000 || scenePhaseForBarrierDiag != lastPhase) {
             std::fprintf(stderr,
                          "[frame-barrier] phase=%u wall=%.3f frames=%llu build_hz=%.2f "
@@ -1055,11 +1055,11 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
         }
     }
 
-    instruction(0x22013Cu);
+    instruction(0x22017Cu);
     const uint32_t returnAddress = GPR_U32(ctx, 31);
     ctx->in_delay_slot = true;
-    ctx->branch_pc = 0x22013Cu;
-    instruction(0x220140u);
+    ctx->branch_pc = 0x22017Cu;
+    instruction(0x220180u);
     SET_GPR_S32(ctx, 29, (int32_t)ADD32(GPR_U32(ctx, 29), 16u));
     ctx->in_delay_slot = false;
     ctx->pc = returnAddress;
@@ -1073,15 +1073,15 @@ static void patch_0x220100(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
 // source and selected DMA queue roots copied by 0x2204BC..0x220590.
 static void patch_0x220470_girl_queue_diag(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const uint32_t cursor = READ32(0x3348ACu);
+    const uint32_t cursor = READ32(0x33D0A4u);
     const bool validCursor = cursor != 0u && (cursor & 3u) == 0u &&
                              cursor <= 0x01FFFFF8u;
-    if (READ32(0x334E94u) == 2u && validCursor &&
+    if (READ32(0x33D694u) == 2u && validCursor &&
         READ32(cursor) == 1u && READ32(cursor + 4u) == 2u) {
         uint32_t enabledGirlRecords = 0u;
         for (uint32_t i = 0u; i < 44u; ++i) {
             enabledGirlRecords +=
-                static_cast<int16_t>(READ16(0x368500u + i * 0x88u + 0x82u)) == 0
+                static_cast<int16_t>(READ16(0x370D00u + i * 0x88u + 0x82u)) == 0
                     ? 1u : 0u;
         }
         static bool dumpedEeRam = false;
@@ -1089,7 +1089,7 @@ static void patch_0x220470_girl_queue_diag(
         // +0x82 is zero.  PCSX2's A2 state has 33/44 such records.  The earlier
         // diagnostic accidentally counted +0x86, which is nonzero for all 44
         // records in both PCSX2 and native and therefore dumped too early.
-        if (!dumpedEeRam && READ32(0x334DE4u) == 0u &&
+        if (!dumpedEeRam && READ32(0x33D5E4u) == 0u &&
             enabledGirlRecords >= 33u) {
             if (const char* dumpPath = std::getenv("RRV_GIRL_EE_DUMP");
                 dumpPath && dumpPath[0] != '\0') {
@@ -1112,8 +1112,8 @@ static void patch_0x220470_girl_queue_diag(
         uint32_t source[8];
         uint32_t selected[8];
         for (uint32_t i = 0; i < 8u; ++i) {
-            source[i] = READ32(0x347100u + i * 4u);
-            selected[i] = READ32(0x3470C0u + i * 4u);
+            source[i] = READ32(0x34F900u + i * 4u);
+            selected[i] = READ32(0x34F8C0u + i * 4u);
         }
         static uint32_t lastSource[8] = {};
         static uint32_t lastSelected[8] = {};
@@ -1129,7 +1129,7 @@ static void patch_0x220470_girl_queue_diag(
                          "[girl-roots] flagA=%u aux=%u enabled82=%u/44 "
                          "src=%08x,%08x,%08x,%08x,%08x,%08x,%08x,%08x "
                          "sel=%08x,%08x,%08x,%08x,%08x,%08x,%08x,%08x\n",
-                         READ32(0x334DE4u), READ32(0x334DC8u),
+                         READ32(0x33D5E4u), READ32(0x33D5C8u),
                          enabledGirlRecords,
                          source[0], source[1], source[2], source[3],
                          source[4], source[5], source[6], source[7],
@@ -1144,7 +1144,7 @@ static void patch_0x220470_girl_queue_diag(
         }
     }
 
-    sub_00220470_0x220470(rdram, ctx, runtime);
+    sub_002204B0_0x2204b0(rdram, ctx, runtime);
 }
 
 // Generic REF-tag splicer used by the EE-built DMA/VIF chains.  The A2 PCSX2
@@ -1160,8 +1160,8 @@ static bool rrvExactGirlStep(
 
 static void patch_0x21f9c0_girl_ref_diag(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const uint32_t cursor = READ32(0x3348ACu);
-    const bool exactGirlStep = READ32(0x334E94u) == 2u &&
+    const uint32_t cursor = READ32(0x33D0A4u);
+    const bool exactGirlStep = READ32(0x33D694u) == 2u &&
         cursor != 0u && (cursor & 3u) == 0u && cursor <= 0x01FFFFF8u &&
         READ32(cursor) == 1u && READ32(cursor + 4u) == 2u;
     static const bool verboseDiag = [] {
@@ -1202,7 +1202,7 @@ static void patch_0x21f9c0_girl_ref_diag(
             ++s_girlGeometryRefCount;
         }
     }
-    sub_0021F9C0_0x21f9c0(rdram, ctx, runtime);
+    sub_0021FA00_0x21fa00(rdram, ctx, runtime);
 }
 
 // Trace the producer that flushes each scratch packet through 0x21FCE8 before
@@ -1210,15 +1210,15 @@ static void patch_0x21f9c0_girl_ref_diag(
 // actual renderer/model routine; $a0 is the queue node being spliced.
 static void patch_0x21fce8_girl_flush_diag(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const uint32_t cursor = READ32(0x3348ACu);
-    const bool exactGirlStep = READ32(0x334E94u) == 2u &&
+    const uint32_t cursor = READ32(0x33D0A4u);
+    const bool exactGirlStep = READ32(0x33D694u) == 2u &&
         cursor != 0u && (cursor & 3u) == 0u && cursor <= 0x01FFFFF8u &&
         READ32(cursor) == 1u && READ32(cursor + 4u) == 2u;
     const uint32_t caller = GPR_U32(ctx, 31);
-    const bool geometryFlush = exactGirlStep && caller == 0x0022E154u;
+    const bool geometryFlush = exactGirlStep && caller == 0x0022E36Cu;
     const uint32_t geometryNode = GPR_U32(ctx, 4);
-    const uint32_t scratchCurrent = READ32(0x003470A0u);
-    const uint32_t scratchEnd = READ32(0x003470A4u);
+    const uint32_t scratchCurrent = READ32(0x0034F8A0u);
+    const uint32_t scratchEnd = READ32(0x0034F8A4u);
     const uint32_t geometryQwc =
         ((scratchCurrent & 0x0FFFFFFFu) - (scratchEnd & 0x0FFFFFFFu) + 15u) >> 4u;
     static const bool verboseDiag = [] {
@@ -1272,7 +1272,7 @@ static void patch_0x21fce8_girl_flush_diag(
     }
     const bool previousGeometryFlush = s_girlGeometryFlushActive;
     s_girlGeometryFlushActive = geometryFlush;
-    sub_0021FCE8_0x21fce8(rdram, ctx, runtime);
+    sub_0021FD28_0x21fd28(rdram, ctx, runtime);
     s_girlGeometryFlushActive = previousGeometryFlush;
 
     if (geometryFlush && geometryFlushIndex < 96u) {
@@ -1281,7 +1281,7 @@ static void patch_0x21fce8_girl_flush_diag(
                      "target-after=%08x scratch=%08x,%08x\n",
                      geometryFlushIndex, geometryNode, READ32(geometryNode),
                      READ32(geometryNode + 4u) & 0x0FFFFFFFu,
-                     READ32(0x003470A0u), READ32(0x003470A4u));
+                     READ32(0x0034F8A0u), READ32(0x0034F8A4u));
     }
     if (watchThisCall) {
         std::fprintf(stderr,
@@ -1325,28 +1325,28 @@ static void patch_0x21fd98_girl_call_diag(
     const uint32_t caller = GPR_U32(ctx, 31);
     const uint32_t node = GPR_U32(ctx, 4);
     const uint32_t packet = GPR_U32(ctx, 5);
-    const uint32_t scratchBefore = READ32(0x003470A0u);
+    const uint32_t scratchBefore = READ32(0x0034F8A0u);
     const uint32_t targetBefore =
         node <= 0x01FFFFF8u ? (READ32(node + 4u) & 0x0FFFFFFFu) : 0u;
 
-    sub_0021FD98_0x21fd98(rdram, ctx, runtime);
+    sub_0021FDD8_0x21fdd8(rdram, ctx, runtime);
 
     uint32_t liveEnabledRecords = 0u;
     if (exactGirlStep) {
         for (uint32_t i = 0u; i < 44u; ++i) {
             liveEnabledRecords +=
-                static_cast<int16_t>(READ16(0x00368500u + i * 0x88u + 0x82u)) == 0
+                static_cast<int16_t>(READ16(0x00370D00u + i * 0x88u + 0x82u)) == 0
                     ? 1u : 0u;
         }
     }
-    if (exactGirlStep && caller == 0x0022D51Cu && liveEnabledRecords >= 33u) {
+    if (exactGirlStep && caller == 0x0022D734u && liveEnabledRecords >= 33u) {
         static uint32_t callCount = 0u;
         if (callCount < 96u) {
             std::fprintf(stderr,
                          "[girl-call] n=%u enabled=%u node=%08x packet=%08x "
                          "scratch=%08x->%08x target=%08x->%08x\n",
                          callCount, liveEnabledRecords, node, packet, scratchBefore,
-                         READ32(0x003470A0u), targetBefore,
+                         READ32(0x0034F8A0u), targetBefore,
                          node <= 0x01FFFFF8u
                              ? (READ32(node + 4u) & 0x0FFFFFFFu)
                              : 0u);
@@ -1358,7 +1358,7 @@ static void patch_0x21fd98_girl_call_diag(
     // 14 REF(0x1f)/REF(0x08) pairs.  At this exact point the queue root is the
     // complete frame chain that sub_00220470 will submit to VIF1 next.
     static bool dumpedPreSendChain = false;
-    if (exactGirlStep && caller == 0x0023C6E0u &&
+    if (exactGirlStep && caller == 0x0023D0B0u &&
         packet == 0x012BD1C0u && liveEnabledRecords >= 33u &&
         !dumpedPreSendChain) {
         if (const char* dumpPath = std::getenv("RRV_GIRL_PRESEND_DUMP");
@@ -1382,7 +1382,7 @@ static void patch_0x21fd98_girl_call_diag(
     // EE-RAM snapshot.  Tags/control flow remain native.  If this makes the
     // girl correct, divergence is in EE packet contents; if it does not, the
     // remaining fault is DMAC flattening, VIF1/VU1, or later.
-    if (exactGirlStep && caller == 0x0023C6E0u &&
+    if (exactGirlStep && caller == 0x0023D0B0u &&
         packet == 0x012BD1C0u && liveEnabledRecords >= 33u) {
         const char* oraclePath = std::getenv("RRV_GIRL_PCSX2_CHAIN_ORACLE");
         if (oraclePath && oraclePath[0] != '\0') {
@@ -1482,8 +1482,8 @@ static void patch_0x21fd98_girl_call_diag(
 // early-out.  These wrappers are diagnostic-only and delegate unchanged.
 static bool rrvExactGirlStep(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const uint32_t cursor = READ32(0x3348ACu);
-    return READ32(0x334E94u) == 2u && cursor != 0u &&
+    const uint32_t cursor = READ32(0x33D0A4u);
+    return READ32(0x33D694u) == 2u && cursor != 0u &&
            (cursor & 3u) == 0u && cursor <= 0x01FFFFF8u &&
            READ32(cursor) == 1u && READ32(cursor + 4u) == 2u;
 }
@@ -1493,17 +1493,17 @@ static void patch_0x233240_girl_model_diag(
     if (rrvExactGirlStep(rdram, ctx, runtime)) {
         static uint32_t callCount = 0u;
         if (callCount < 16u) {
-            const uint32_t list = READ32(0x01DF8460u);
+            const uint32_t list = READ32(0x01E00C60u);
             std::fprintf(stderr,
                          "[girl-scene] n=%u ra=%08x list0=%08x list1=%08x "
                          "gate=%08x\n",
                          callCount, GPR_U32(ctx, 31), list,
-                         READ32(0x01DF8464u),
-                         READ32(ADD32(GPR_U32(ctx, 28), 4294944900u)));
+                         READ32(0x01E00C64u),
+                         READ32(ADD32(GPR_U32(ctx, 28), 4294945412u)));
         }
         ++callCount;
     }
-    sub_00233240_0x233240(rdram, ctx, runtime);
+    sub_00233BC8_0x233bc8(rdram, ctx, runtime);
 }
 
 static void patch_0x22d390_girl_model_list_diag(
@@ -1512,7 +1512,7 @@ static void patch_0x22d390_girl_model_list_diag(
     const uint32_t entryObject = GPR_U32(ctx, 4);
     const uint32_t entryReturnPc = GPR_U32(ctx, 31);
     uint32_t entryEnabledRecords = 0u;
-    if (exactGirlStep && entryObject == 0x00368500u) {
+    if (exactGirlStep && entryObject == 0x00370D00u) {
         for (uint32_t i = 0u; i < 44u; ++i) {
             entryEnabledRecords +=
                 static_cast<int16_t>(READ16(entryObject + i * 0x88u + 0x82u)) == 0
@@ -1553,16 +1553,16 @@ static void patch_0x22d390_girl_model_list_diag(
     }
     const char* completeDumpPath = std::getenv("RRV_GIRL_MODEL_COMPLETE_DUMP");
     const bool captureCompleteModel = exactGirlStep &&
-        entryObject == 0x00368500u && entryEnabledRecords >= 33u &&
+        entryObject == 0x00370D00u && entryEnabledRecords >= 33u &&
         completeDumpPath && completeDumpPath[0] != '\0';
     if (captureCompleteModel) {
         // Generated loop bodies may return early at a back-edge and resume via
         // an internal PC.  Keep this one diagnostic invocation contiguous so
         // "post" really means the function reached its caller.
         PS2Runtime::BackEdgeYieldSuppressionScope suppressBackEdgeYields;
-        sub_0022D390_0x22d390(rdram, ctx, runtime);
+        sub_0022D5A8_0x22d5a8(rdram, ctx, runtime);
     } else {
-        sub_0022D390_0x22d390(rdram, ctx, runtime);
+        sub_0022D5A8_0x22d5a8(rdram, ctx, runtime);
     }
 
     // Capture only after all 44 records have been considered.  Unlike the
@@ -1570,7 +1570,7 @@ static void patch_0x22d390_girl_model_list_diag(
     // enabled records and is therefore directly comparable with PCSX2's full
     // 0x3472A0/0x347180 VIF1 chain.
     static bool dumpedCompleteModel = false;
-    if (exactGirlStep && entryObject == 0x00368500u &&
+    if (exactGirlStep && entryObject == 0x00370D00u &&
         entryEnabledRecords >= 33u && ctx->pc == entryReturnPc &&
         !dumpedCompleteModel) {
         if (const char* dumpPath = completeDumpPath;
@@ -1582,7 +1582,7 @@ static void patch_0x22d390_girl_model_list_diag(
                 std::fprintf(stderr,
                              "[girl-model-complete] object=%08x root=%08x "
                              "dump=%s bytes=%zu/%zu\n",
-                             entryObject, READ32(0x00334DFCu), dumpPath,
+                             entryObject, READ32(0x0033D5FCu), dumpPath,
                              written, kEeRamBytes);
                 dumpedCompleteModel = true;
             }
@@ -1597,12 +1597,12 @@ static void patch_0x22d390_girl_model_list_diag(
 static void patch_0x22d390_girl_atomic(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     if (!rrvExactGirlStep(rdram, ctx, runtime)) {
-        sub_0022D390_0x22d390(rdram, ctx, runtime);
+        sub_0022D5A8_0x22d5a8(rdram, ctx, runtime);
         return;
     }
 
     PS2Runtime::BackEdgeYieldSuppressionScope suppressBackEdgeYields;
-    sub_0022D390_0x22d390(rdram, ctx, runtime);
+    sub_0022D5A8_0x22d5a8(rdram, ctx, runtime);
 }
 
 // The scene command interpreter at 0x23E3C8 consumes setup/texture commands in
@@ -1613,12 +1613,12 @@ static void patch_0x22d390_girl_atomic(
 static void patch_0x23e3c8_girl_atomic(
     uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     if (!rrvExactGirlStep(rdram, ctx, runtime)) {
-        sub_0023E3C8_0x23e3c8(rdram, ctx, runtime);
+        sub_0023ED98_0x23ed98(rdram, ctx, runtime);
         return;
     }
 
     PS2Runtime::BackEdgeYieldSuppressionScope suppressBackEdgeYields;
-    sub_0023E3C8_0x23e3c8(rdram, ctx, runtime);
+    sub_0023ED98_0x23ed98(rdram, ctx, runtime);
 }
 
 static void patch_0x22d810_girl_geometry_diag(
@@ -1642,7 +1642,7 @@ static void patch_0x22d810_girl_geometry_diag(
         }
         ++callCount;
     }
-    sub_0022D810_0x22d810(rdram, ctx, runtime);
+    sub_0022DA28_0x22da28(rdram, ctx, runtime);
 }
 
 static void patch_0x2c3ff0_girl_vif0_send_diag(
@@ -1720,11 +1720,11 @@ static void patch_0x2c3f18_girl_spr_chain_diag(
 static void patch_0x29a508(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     runtime->gate3ChargeNamedHleV1(ctx, "patch:0x29a508");
     const uint32_t retAddr = GPR_U32(ctx, 31); // caller return address (jr $ra)
-    if (runtime && runtime->hasFunction(0x2A07C8u)) {
+    if (runtime && runtime->hasFunction(0x2A20A0u)) {
         constexpr uint32_t kSentinel = 0x00FFF000u; // return sentinel for the poll
-        auto poll = runtime->lookupFunction(0x2A07C8u);
+        auto poll = runtime->lookupFunction(0x2A20A0u);
         SET_GPR_U32(ctx, 31, kSentinel);            // poll's $ra
-        ctx->pc = 0x2A07C8u;
+        ctx->pc = 0x2A20A0u;
         // Drive the poll to completion, honoring cooperative back-edge preemption
         // (the callee re-enters at ctx->pc via its switch).  Guarded so a truly
         // stuck callee can never hang this patch.
@@ -1773,7 +1773,7 @@ void rrvDumpRotation(uint8_t* rdram, const char* tag, uint32_t addr) {
 void patch_0x207438_euler(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     static int budget = 6;
     const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6);
-    const bool show = (budget > 0) && (READ32(0x334E04u) == 0x00020005u);
+    const bool show = (budget > 0) && (READ32(0x33D604u) == 0x00020005u);
     if (show) {
         --budget;
         std::fprintf(stderr, "[euler] call a0=%08x a1=%08x out=%08x\n", a0, a1, a2);
@@ -1941,10 +1941,10 @@ namespace {
 PS2Runtime::RecompiledFunction g_lod226EB0Orig = nullptr, g_lodRace217628Orig = nullptr, g_lodDl21E658Orig = nullptr;
 float g_rr5CarLodFactor = 1.0f;
 bool g_carLodGuard = true, g_carLodLog = false;
-constexpr uint32_t kCarLodDlTop = 0x1D68500u;    // end of display-list buffer 1 (func_21E658)
-constexpr uint32_t kCarLodDlBase0 = 0x334DD0u;   // buffer 0, buffer 1 at +4
-constexpr uint32_t kCarLodDlIndex = 0x347084u;   // buffer of the field being built
-constexpr uint32_t kCarLodDlCursor = 0x3470A0u;  // packet cursor (| 0x20000000 uncached)
+constexpr uint32_t kCarLodDlTop = 0x1D70D00u;    // end of display-list buffer 1 (func_21E658)
+constexpr uint32_t kCarLodDlBase0 = 0x33D5D0u;   // buffer 0, buffer 1 at +4
+constexpr uint32_t kCarLodDlIndex = 0x34F884u;   // buffer of the field being built
+constexpr uint32_t kCarLodDlCursor = 0x34F8A0u;  // packet cursor (| 0x20000000 uncached)
 constexpr uint32_t kCarLodRaceSize = 0x300000u, kCarLodRoomSize = 0x400000u;
 constexpr uint32_t kCarLodReserve = 0x180000u;
 uint64_t g_carLodGuarded = 0, g_carLodRaised = 0;
@@ -1963,7 +1963,7 @@ void rrvRr5CarLodTable(uint8_t* rdram, bool raised) {
     if (!have) {
         for (uint32_t row = 0; row < 7u; ++row)
             for (uint32_t i = 0; i < 5u; ++i) {
-                const uint8_t* t = getMemPtr(rdram, 0x2F5460u + row * 0x14u + i * 4u);
+                const uint8_t* t = getMemPtr(rdram, 0x2F7470u + row * 0x14u + i * 4u);
                 if (!t) return;
                 std::memcpy(&orig[row][i], t, sizeof(float));
             }
@@ -1975,7 +1975,7 @@ void rrvRr5CarLodTable(uint8_t* rdram, bool raised) {
             const float v = orig[row][i];
             if (!(v > 0.0f)) continue;
             const float value = raised ? std::min(v * g_rr5CarLodFactor, cull) : v;
-            std::memcpy(getMemPtr(rdram, 0x2F5460u + row * 0x14u + i * 4u), &value, sizeof(float));
+            std::memcpy(getMemPtr(rdram, 0x2F7470u + row * 0x14u + i * 4u), &value, sizeof(float));
         }
     }
 }
@@ -2096,10 +2096,10 @@ PS2Runtime::RecompiledFunction g_ztie222D98Orig = nullptr, g_ztie222AD0Orig = nu
 uint32_t g_carZtieUnits = 0, g_carZtieTimes = 1; // slack per 2^20 of Z, and the multiple of it being applied
 // Return addresses in func_227298: the second func_222D98 of the body (model type 0x11 at LOD 3, the
 // other models, the upper section of type 0x11) and the func_222D60 of the same three sections.
-constexpr uint32_t kCarZtieBodyRa[3] = {0x227FBCu, 0x228064u, 0x22818Cu};
-constexpr uint32_t kCarZtieEnvRa[3] = {0x227F80u, 0x228020u, 0x228130u};
+constexpr uint32_t kCarZtieBodyRa[3] = {0x227FFCu, 0x2280A4u, 0x2281CCu};
+constexpr uint32_t kCarZtieEnvRa[3] = {0x227FC0u, 0x228060u, 0x228170u};
 inline bool rrvCarZtieSite(const uint32_t (&sites)[3], uint32_t ra) { return ra == sites[0] || ra == sites[1] || ra == sites[2]; }
-constexpr uint32_t kCarZtieStream = 0x334B50u;   // gp - 0x5B20: the stream pair func_222AD0 opened
+constexpr uint32_t kCarZtieStream = 0x33D350u;   // gp - 0x5B20: the stream pair func_222AD0 opened
 constexpr uint32_t kCarZtieReserve = 0x100000u;
 struct CarZtieState { uint32_t stream = 0, list = 0, call = 0; } g_carZtie;
 struct CarZtieStats { uint64_t bodies = 0, envs = 0, bytes = 0, vertices = 0, shape = 0, parse = 0, room = 0, lists = 0; } g_carZtieStats;
@@ -2364,16 +2364,16 @@ void rrvCarZtieReport() {
 // gameplay camera again; RRV_RR5_WIDESCREEN_LOG=1 logs every profile change
 // and, in the intro profile, every change of the X factor.
 namespace {
-constexpr uint32_t kWsBlockP0 = 0x1DE0CB0u;
-constexpr uint32_t kWsBlockP1 = 0x1DE0CB4u;
-constexpr uint32_t kWsBlockP2 = 0x1DE0CB8u;
+constexpr uint32_t kWsBlockP0 = 0x1DE94B0u;
+constexpr uint32_t kWsBlockP1 = 0x1DE94B4u;
+constexpr uint32_t kWsBlockP2 = 0x1DE94B8u;
 constexpr uint32_t kWsAttractP1Bits = 0x3F4CCCCDu; // 0.8f
-constexpr uint32_t kWsAttractAy = 0x332F84u;
-constexpr uint32_t kWsViewScreenAx = 0x332F80u;    // func_22CB88's ax, next to ay
-constexpr uint32_t kWsPacketCursor = 0x3470A0u;    // func_23D408 builds its packets here
-constexpr uint32_t kWsScenePhase = 0x334E94u;
-constexpr uint32_t kWsReaders[] = {0x220E10u, 0x21BF08u, 0x21B408u, 0x21B098u, 0x222620u,
-                                   0x2423E0u, 0x29F990u, 0x2A2EF0u, 0x2AAA60u};
+constexpr uint32_t kWsAttractAy = 0x33B584u;
+constexpr uint32_t kWsViewScreenAx = 0x33B580u;    // func_22CB88's ax, next to ay
+constexpr uint32_t kWsPacketCursor = 0x34F8A0u;    // func_23D408 builds its packets here
+constexpr uint32_t kWsScenePhase = 0x33D694u;
+constexpr uint32_t kWsReaders[] = {0x220E50u, 0x21BF48u, 0x21B448u, 0x21B0D8u, 0x222660u,
+                                   0x242ED0u, 0x2A1268u, 0x2A47C8u, 0x2AC4D8u};
 constexpr uint32_t kWsReaderCount = sizeof(kWsReaders) / sizeof(kWsReaders[0]);
 PS2Runtime::RecompiledFunction g_wsReaderOrig[kWsReaderCount] = {};
 PS2Runtime::RecompiledFunction g_wsLodOrig = nullptr;
@@ -2414,8 +2414,8 @@ uint32_t g_wsAttractDepth = 0;
 PS2Runtime::RecompiledFunction g_wsMenuGirlOrig = nullptr;
 uint32_t g_wsMenuGirlDepth = 0; // inside func_2364F0 (the main-menu character)
 PS2Runtime::RecompiledFunction g_wsDotsOrig = nullptr;
-constexpr uint32_t kWsDotsEntry = 0x275AA8u;
-constexpr uint32_t kWsDotsModel = 0x335030u;       // [gp-0x5640]: the dots' model block (translation at +0x10)
+constexpr uint32_t kWsDotsEntry = 0x2776D8u;
+constexpr uint32_t kWsDotsModel = 0x33D838u;       // [gp-0x5640]: the dots' model block (translation at +0x10)
 constexpr float kWsDotsStep = 1024.0f;             // 8 lattice cells of 128 model units
 constexpr uint32_t kWsDotsRoom = 0x20000u;         // display-list bytes needed for the extra run (it uses <= 0x3C00)
 bool g_wsDotsNoRoomLogged = false;
@@ -2468,7 +2468,7 @@ constexpr PS2Runtime::RecompiledFunction kWsReaderPatches[] = {
 static_assert(sizeof(kWsReaderPatches) / sizeof(kWsReaderPatches[0]) == kWsReaderCount);
 
 void patch_0x226eb0_ws_lod(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    rrvWsNormalize(rdram, 0x226EB0u, GPR_U32(ctx, 31));
+    rrvWsNormalize(rdram, 0x226EF0u, GPR_U32(ctx, 31));
     uint8_t* p = getMemPtr(rdram, kWsBlockP0);
     uint32_t scaled = 0, orig = 0;
     const bool swap = !g_wsIntro && p && (std::memcpy(&scaled, p, 4), g_wsP0.find(scaled, &orig));
@@ -2534,7 +2534,7 @@ void patch_0x22cb88_ws_viewscreen(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
 // In the intro profile X and Y are clamped to the GS range after each transformer. A clamped vertex is
 // more than 1900 pixels outside the 640x224 window, so only the far end of a triangle that already
 // leaves the screen moves. Stock, gameplay and the main menu are untouched (their values are stock).
-constexpr uint32_t kWsCharTransformers[] = {0x22E7A8u, 0x22EE78u, 0x22EAA8u, 0x22F370u};
+constexpr uint32_t kWsCharTransformers[] = {0x22E9C0u, 0x22F090u, 0x22ECC0u, 0x22F588u};
 constexpr uint32_t kWsCharTransformerCount = sizeof(kWsCharTransformers) / sizeof(kWsCharTransformers[0]);
 PS2Runtime::RecompiledFunction g_wsCharOrig[kWsCharTransformerCount] = {};
 uint32_t g_wsCharClamped = 0;
@@ -2671,12 +2671,12 @@ void rrvDdWrite32(uint8_t* rdram, uint32_t a, uint32_t v) {
 
 // The (section, octant) entry exactly as func_21AF20 reads it.
 bool rrvDdEntry(uint8_t* rdram, uint32_t section, uint32_t octant, uint32_t* list, uint32_t* count) {
-    const uint32_t table = rrvDdRead32(rdram, 0x334D78u);
+    const uint32_t table = rrvDdRead32(rdram, 0x33D57Cu);
     if (table == 0u) return false;
     const uint32_t entry = rrvDdRead32(rdram, table + (section * 8u + octant) * 4u + 0xCu);
     const uint8_t* e = entry ? getMemPtr(rdram, entry) : nullptr;
     if (!e) return false;
-    const int32_t mode = static_cast<int32_t>(rrvDdRead32(rdram, 0x334DD8u));
+    const int32_t mode = static_cast<int32_t>(rrvDdRead32(rdram, 0x33D5D8u));
     uint32_t n;
     if (mode == 1) n = e[4];
     else if (mode >= 2 && mode < 4) n = e[5];
@@ -2689,13 +2689,13 @@ bool rrvDdEntry(uint8_t* rdram, uint32_t section, uint32_t octant, uint32_t* lis
 void patch_0x21d0b0_draw_distance(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     const uint32_t section = GPR_U32(ctx, 4), octant = GPR_U32(ctx, 5) & 7u;
     g_dd21D0B0Orig(rdram, ctx, runtime);
-    const uint32_t positions = rrvDdRead32(rdram, 0x334D44u); // [gp-0x592C], func_21D850's modulus
+    const uint32_t positions = rrvDdRead32(rdram, 0x33D548u); // [gp-0x592C], func_21D850's modulus
     const uint32_t sections = (positions + 19u) / 20u;
-    const uint32_t count = std::min(rrvDdRead32(rdram, 0x1DE08A0u), 0x100u);
-    const uint32_t nearCount = std::min(rrvDdRead32(rdram, 0x1DE08A4u), count);
+    const uint32_t count = std::min(rrvDdRead32(rdram, 0x1DE90A0u), 0x100u);
+    const uint32_t nearCount = std::min(rrvDdRead32(rdram, 0x1DE90A4u), count);
     if (sections == 0u || section >= sections) return;
     uint32_t blocks[0x100];
-    for (uint32_t i = 0; i < count; ++i) blocks[i] = rrvDdRead32(rdram, 0x1DE08A8u + i * 4u);
+    for (uint32_t i = 0; i < count; ++i) blocks[i] = rrvDdRead32(rdram, 0x1DE90A8u + i * 4u);
     uint32_t extra[0x100];
     uint32_t extraCount = 0;
     auto present = [&](uint32_t b) {
@@ -2742,10 +2742,10 @@ void patch_0x21d0b0_draw_distance(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
     if (extraCount == 0u) return;
     // New order: original near group, extras (clipped group), original far group.
     uint32_t out = nearCount;
-    for (uint32_t i = 0; i < extraCount; ++i) rrvDdWrite32(rdram, 0x1DE08A8u + (out++) * 4u, extra[i]);
-    for (uint32_t i = nearCount; i < count; ++i) rrvDdWrite32(rdram, 0x1DE08A8u + (out++) * 4u, blocks[i]);
-    rrvDdWrite32(rdram, 0x1DE08A0u, count + extraCount);
-    rrvDdWrite32(rdram, 0x1DE08A4u, nearCount + extraCount);
+    for (uint32_t i = 0; i < extraCount; ++i) rrvDdWrite32(rdram, 0x1DE90A8u + (out++) * 4u, extra[i]);
+    for (uint32_t i = nearCount; i < count; ++i) rrvDdWrite32(rdram, 0x1DE90A8u + (out++) * 4u, blocks[i]);
+    rrvDdWrite32(rdram, 0x1DE90A0u, count + extraCount);
+    rrvDdWrite32(rdram, 0x1DE90A4u, nearCount + extraCount);
 }
 } // namespace
 
@@ -2764,8 +2764,8 @@ void patch_0x21d0b0_visibility_log(uint8_t* rdram, R5900Context* ctx, PS2Runtime
     static uint32_t last[5] = {~0u, ~0u, ~0u, ~0u, ~0u};
     const uint32_t section = GPR_U32(ctx, 4), octant = GPR_U32(ctx, 5), ra = GPR_U32(ctx, 31);
     float heading, wrap, step;
-    const uint32_t headingBits = rrvDdRead32(rdram, 0x1DE0E14u);
-    const uint32_t wrapBits = rrvDdRead32(rdram, 0x332D48u), stepBits = rrvDdRead32(rdram, 0x332D4Cu);
+    const uint32_t headingBits = rrvDdRead32(rdram, 0x1DE9614u);
+    const uint32_t wrapBits = rrvDdRead32(rdram, 0x33B348u), stepBits = rrvDdRead32(rdram, 0x33B34Cu);
     std::memcpy(&heading, &headingBits, 4);
     std::memcpy(&wrap, &wrapBits, 4);
     std::memcpy(&step, &stepBits, 4);
@@ -2774,8 +2774,8 @@ void patch_0x21d0b0_visibility_log(uint8_t* rdram, R5900Context* ctx, PS2Runtime
     const float h = heading < 0.0f ? heading + wrap : heading;
     const double turns = static_cast<double>(h / step) + 0.5;
     const int hostOctant = static_cast<int>(turns) % 8;
-    const uint32_t count = rrvDdRead32(rdram, 0x1DE08A0u), nearCount = rrvDdRead32(rdram, 0x1DE08A4u);
-    const uint32_t scene = rrvDdRead32(rdram, 0x334E94u);
+    const uint32_t count = rrvDdRead32(rdram, 0x1DE90A0u), nearCount = rrvDdRead32(rdram, 0x1DE90A4u);
+    const uint32_t scene = rrvDdRead32(rdram, 0x33D694u);
     if (section == last[0] && octant == last[1] && count == last[2] && nearCount == last[3] && scene == last[4] &&
         static_cast<uint32_t>(hostOctant) == octant)
         return;
@@ -2796,10 +2796,10 @@ PS2Runtime::RecompiledFunction g_sides21D0B0Orig = nullptr;
 void patch_0x21d0b0_octant_sides(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     const uint32_t section = GPR_U32(ctx, 4), octant = GPR_U32(ctx, 5) & 7u;
     g_sides21D0B0Orig(rdram, ctx, runtime);
-    const uint32_t count = std::min(rrvDdRead32(rdram, 0x1DE08A0u), 0x100u);
-    const uint32_t nearCount = std::min(rrvDdRead32(rdram, 0x1DE08A4u), count);
+    const uint32_t count = std::min(rrvDdRead32(rdram, 0x1DE90A0u), 0x100u);
+    const uint32_t nearCount = std::min(rrvDdRead32(rdram, 0x1DE90A4u), count);
     uint32_t blocks[0x100], extra[0x100], extraCount = 0;
-    for (uint32_t i = 0; i < count; ++i) blocks[i] = rrvDdRead32(rdram, 0x1DE08A8u + i * 4u);
+    for (uint32_t i = 0; i < count; ++i) blocks[i] = rrvDdRead32(rdram, 0x1DE90A8u + i * 4u);
     auto present = [&](uint32_t b) {
         for (uint32_t i = 0; i < count; ++i) if (blocks[i] == b) return true;
         for (uint32_t i = 0; i < extraCount; ++i) if (extra[i] == b) return true;
@@ -2819,10 +2819,10 @@ void patch_0x21d0b0_octant_sides(uint8_t* rdram, R5900Context* ctx, PS2Runtime* 
     if (extraCount == 0u) return;
     // Original near group, the neighbours' blocks (clipped group), original far group.
     uint32_t out = nearCount;
-    for (uint32_t i = 0; i < extraCount; ++i) rrvDdWrite32(rdram, 0x1DE08A8u + (out++) * 4u, extra[i]);
-    for (uint32_t i = nearCount; i < count; ++i) rrvDdWrite32(rdram, 0x1DE08A8u + (out++) * 4u, blocks[i]);
-    rrvDdWrite32(rdram, 0x1DE08A0u, count + extraCount);
-    rrvDdWrite32(rdram, 0x1DE08A4u, nearCount + extraCount);
+    for (uint32_t i = 0; i < extraCount; ++i) rrvDdWrite32(rdram, 0x1DE90A8u + (out++) * 4u, extra[i]);
+    for (uint32_t i = nearCount; i < count; ++i) rrvDdWrite32(rdram, 0x1DE90A8u + (out++) * 4u, blocks[i]);
+    rrvDdWrite32(rdram, 0x1DE90A0u, count + extraCount);
+    rrvDdWrite32(rdram, 0x1DE90A4u, nearCount + extraCount);
 }
 } // namespace
 
@@ -3407,9 +3407,9 @@ constexpr uint64_t kMaxIdleSkip = 4096; // EE cycles per step (~14 us)
 }
 
 static void patch_0x298f28(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    const bool fromWait = ctx->pc == 0x298F28u && GPR_U32(ctx, 31) == 0x298EE0u;
+    const bool fromWait = ctx->pc == 0x29A790u && GPR_U32(ctx, 31) == 0x29A748u;
     g_jobPoll298f28(rdram, ctx, runtime);
-    if (!fromWait || (ctx->pc != 0x298EE0u && ctx->pc != 0x298F28u) || GPR_U32(ctx, 2) != 0u)
+    if (!fromWait || (ctx->pc != 0x29A748u && ctx->pc != 0x29A790u) || GPR_U32(ctx, 2) != 0u)
         return;
     // Not done: nothing on this thread can change a job status before the
     // next modeled event. Commit counted cycles, then move towards it.
@@ -3429,7 +3429,7 @@ void registerPatches(PS2Runtime& runtime)
     struct Patch { uint32_t addr; PS2Runtime::RecompiledFunction fn; };
     static const Patch kPatches[] = {
         { 0x2000c0u, patch_0x2000c0 },
-        { 0x294460u, patch_0x294460 },
+        { 0x295CC8u, patch_0x294460 },
     };
 
     for (const auto& p : kPatches) {
@@ -3444,12 +3444,12 @@ void registerPatches(PS2Runtime& runtime)
     // Gate 8: with the host sound driver linked, the game's own sceSpu2Remote
     // marshals real SIF RPCs to it; the echo HLE remains only without it.
     if (!g_gate8AudioHooksV1.sifCallRpc)
-        runtime.registerFunction(0x2C5AC0u, patch_0x2c5ac0);
+        runtime.registerFunction(0x2C7AC8u, patch_0x2c5ac0);
 
     // Job-table wait 0x298eb0: idle skip in its poll (stage wait-idle).
-    g_jobPoll298f28 = runtime.hasFunction(0x298F28u) ? runtime.lookupFunction(0x298F28u) : nullptr;
+    g_jobPoll298f28 = runtime.hasFunction(0x29A790u) ? runtime.lookupFunction(0x29A790u) : nullptr;
     if (g_jobPoll298f28)
-        runtime.registerFunction(0x298F28u, patch_0x298f28);
+        runtime.registerFunction(0x29A790u, patch_0x298f28);
 
     // libvu0 matrix helpers which still need host implementations. MulMatrix's
     // HLE mirrors its generated VMULA/VMADDA sequence explicitly, including
@@ -3457,23 +3457,23 @@ void registerPatches(PS2Runtime& runtime)
     // Soft-double libm entry points whose ps2_stubs host ports had the
     // single-precision-FPU ABI. Must overwrite: the generated bodies at these
     // addresses are themselves forwarders into ps2_stubs. See libmSoftDoubleShim.
-    runtime.registerFunction(0x2CB4C8u, patch_0x2cb4c8);           // atan2(double,double)
-    runtime.registerFunction(0x2CB730u, patch_0x2cb730);           // pow(double,double)
-    runtime.registerFunction(0x2CE618u, patch_0x2ce618);           // atan(double)
-    runtime.registerFunction(0x2CEA28u, patch_0x2cea28);           // fabs(double)
+    runtime.registerFunction(0x2CD4D0u, patch_0x2cb4c8);           // atan2(double,double)
+    runtime.registerFunction(0x2CD738u, patch_0x2cb730);           // pow(double,double)
+    runtime.registerFunction(0x2D0620u, patch_0x2ce618);           // atan(double)
+    runtime.registerFunction(0x2D0A30u, patch_0x2cea28);           // fabs(double)
 
-    runtime.registerFunction(0x2CA220u, patch_0x2ca220);           // sceVu0ApplyMatrix (NaN lanes)
-    runtime.registerFunction(0x2CA298u, patch_0x2ca298);           // sceVu0OuterProduct
-    runtime.registerFunction(0x2CA2E0u, patch_0x2ca2e0);           // sceVu0Normalize
-    runtime.registerFunction(0x2CA250u, patch_0x2ca250);           // sceVu0MulMatrix
-    runtime.registerFunction(0x2CA360u, patch_0x2ca360);           // sceVu0InversMatrix
-    runtime.registerFunction(0x2CA498u, patch_0x2ca498);           // sceVu0TransMatrix
+    runtime.registerFunction(0x2CC228u, patch_0x2ca220);           // sceVu0ApplyMatrix (NaN lanes)
+    runtime.registerFunction(0x2CC2A0u, patch_0x2ca298);           // sceVu0OuterProduct
+    runtime.registerFunction(0x2CC2E8u, patch_0x2ca2e0);           // sceVu0Normalize
+    runtime.registerFunction(0x2CC258u, patch_0x2ca250);           // sceVu0MulMatrix
+    runtime.registerFunction(0x2CC368u, patch_0x2ca360);           // sceVu0InversMatrix
+    runtime.registerFunction(0x2CC4A0u, patch_0x2ca498);           // sceVu0TransMatrix
     // Keep sceVu0RotMatrix (0x2CA7C0) on its generated guest body. Its leaf
     // calls use the game's PS2 trig implementation; host std::sin/std::cos
     // differs by one ULP and corrupts the phase-7 VU1 projection matrix.
-    runtime.registerFunction(0x2CA7C0u, patch_0x2ca7c0);
-    runtime.registerFunction(0x2CA8E8u, patch_0x2ca8e8);           // sceVu0NormalLightMatrix
-    runtime.registerFunction(0x2CA9A0u, patch_0x2ca9a0);           // sceVu0LightColorMatrix
+    runtime.registerFunction(0x2CC7C8u, patch_0x2ca7c0);
+    runtime.registerFunction(0x2CC8F0u, patch_0x2ca8e8);           // sceVu0NormalLightMatrix
+    runtime.registerFunction(0x2CC9A8u, patch_0x2ca9a0);           // sceVu0LightColorMatrix
 
     // The libvu0 *leaves* (RotMatrixX/Y/Z, Normalize, UnitMatrix, ApplyMatrix,
     // TransposeMatrix, CopyMatrix, InnerProduct) stay on their ps2_stubs host
@@ -3483,24 +3483,24 @@ void registerPatches(PS2Runtime& runtime)
     // arm at its default. Reverted; see docs/HANDOFF_PHASE7_MATRIX.md.
     if (vu0RtzEnabled()) {
         // Only the entry points that already have real generated bodies.
-        runtime.registerFunction(0x2CA838u, vu0Rtz<sub_002CA838_0x2ca838>); // CameraMatrix
-        runtime.registerFunction(0x2CAA08u, vu0Rtz<sub_002CAA08_0x2caa08>); // ViewScreenMatrix
-        runtime.registerFunction(0x2CAB10u, vu0Rtz<sub_002CAB10_0x2cab10>); // DropShadowMatrix
+        runtime.registerFunction(0x2CC840u, vu0Rtz<sub_002CC840_0x2cc840>); // CameraMatrix
+        runtime.registerFunction(0x2CCA10u, vu0Rtz<sub_002CCA10_0x2cca10>); // ViewScreenMatrix
+        runtime.registerFunction(0x2CCB18u, vu0Rtz<sub_002CCB18_0x2ccb18>); // DropShadowMatrix
     }
 
     // DMA-hold acquire helper (0x21fdd8): no-op in synchronous-DMA HLE.
     // Must overwrite — the generated body busy-waits on an unmodeled register.
-    runtime.registerFunction(0x21FDD8u, patch_0x21fdd8);
+    runtime.registerFunction(0x21FE18u, patch_0x21fdd8);
 
     // sceGsResetGraph (0x2c3000) / sceGsPutDispEnv (0x2c33b8): keep PMODE.EN1 set
     // so the presenter shows the rendered frame instead of the magenta clear.
-    runtime.registerFunction(0x2C3000u, patch_0x2c3000);
-    runtime.registerFunction(0x2C33B8u, patch_0x2c33b8);
+    runtime.registerFunction(0x2C5008u, patch_0x2c3000);
+    runtime.registerFunction(0x2C53C0u, patch_0x2c33b8);
 
     // VBlank-sync wait (0x220100): emulate the missing per-VBlank ISR so the
     // field counter at 0x346E84 advances; otherwise every frame busy-waits the
     // full 33.5M-iter timeout (~0.2 fps). Must overwrite the generated spin.
-    runtime.registerFunction(0x220100u, patch_0x220100);
+    runtime.registerFunction(0x220140u, patch_0x220100);
 
     // Optional A2 queue-root diagnostic. Wrap the real function entry because
     // 0x2204BC is normally reached by a generated C++ goto without returning to
@@ -3518,58 +3518,58 @@ void registerPatches(PS2Runtime& runtime)
     const bool girlChainOracleEnabled = girlChainOracle &&
         girlChainOracle[0] != '\0' && girlChainOracle[0] != '0';
     if (girlQueueDiagEnabled || girlQueueLightDiagEnabled) {
-        runtime.registerFunction(0x220470u, patch_0x220470_girl_queue_diag);
+        runtime.registerFunction(0x2204B0u, patch_0x220470_girl_queue_diag);
     }
     if (girlQueueDiagEnabled || girlChainDiagEnabled) {
-        runtime.registerFunction(0x21F9C0u, patch_0x21f9c0_girl_ref_diag);
-        runtime.registerFunction(0x21FCE8u, patch_0x21fce8_girl_flush_diag);
-        runtime.registerFunction(0x21FD98u, patch_0x21fd98_girl_call_diag);
-        runtime.registerFunction(0x22D390u, patch_0x22d390_girl_model_list_diag);
+        runtime.registerFunction(0x21FA00u, patch_0x21f9c0_girl_ref_diag);
+        runtime.registerFunction(0x21FD28u, patch_0x21fce8_girl_flush_diag);
+        runtime.registerFunction(0x21FDD8u, patch_0x21fd98_girl_call_diag);
+        runtime.registerFunction(0x22D5A8u, patch_0x22d390_girl_model_list_diag);
     }
     if (girlChainOracleEnabled && !girlQueueDiagEnabled && !girlChainDiagEnabled) {
-        runtime.registerFunction(0x21FD98u, patch_0x21fd98_girl_call_diag);
+        runtime.registerFunction(0x21FDD8u, patch_0x21fd98_girl_call_diag);
     }
     if (girlQueueDiagEnabled) {
-        runtime.registerFunction(0x233240u, patch_0x233240_girl_model_diag);
-        runtime.registerFunction(0x22D810u, patch_0x22d810_girl_geometry_diag);
-        runtime.registerFunction(0x2C3FF0u, patch_0x2c3ff0_girl_vif0_send_diag);
-        runtime.registerFunction(0x2C3F18u, patch_0x2c3f18_girl_spr_chain_diag);
+        runtime.registerFunction(0x233BC8u, patch_0x233240_girl_model_diag);
+        runtime.registerFunction(0x22DA28u, patch_0x22d810_girl_geometry_diag);
+        runtime.registerFunction(0x2C5FF8u, patch_0x2c3ff0_girl_vif0_send_diag);
+        runtime.registerFunction(0x2C5F20u, patch_0x2c3f18_girl_spr_chain_diag);
     }
 
     if (const char* e = std::getenv("RRV_GIRL_ATOMIC_MODEL");
         e && e[0] != '\0' && e[0] != '0') {
-        runtime.registerFunction(0x22D390u, patch_0x22d390_girl_atomic);
+        runtime.registerFunction(0x22D5A8u, patch_0x22d390_girl_atomic);
     }
 
     if (const char* e = std::getenv("RRV_GIRL_ATOMIC_SCENE");
         e && e[0] != '\0' && e[0] != '0') {
-        runtime.registerFunction(0x23E3C8u, patch_0x23e3c8_girl_atomic);
+        runtime.registerFunction(0x23ED98u, patch_0x23e3c8_girl_atomic);
     }
 
     // Render/stream completion busy-wait (0x29a508): Gate-3 stand-in for the
     // stubbed IPU/stream completion; always registered (no host env input).
-    runtime.registerFunction(0x29A508u, patch_0x29a508);
+    runtime.registerFunction(0x29BD70u, patch_0x29a508);
 
     if (const char* e = std::getenv("RRV_RR5_CAR_LOD"); e && e[0]) {
         const float factor = std::strcmp(e, "best") == 0 ? 1e30f : std::strtof(e, nullptr);
-        g_lod226EB0Orig = runtime.hasFunction(0x226EB0u) ? runtime.lookupFunction(0x226EB0u) : nullptr;
+        g_lod226EB0Orig = runtime.hasFunction(0x226EF0u) ? runtime.lookupFunction(0x226EF0u) : nullptr;
         if (g_lod226EB0Orig && factor > 1.0f) {
             g_rr5CarLodFactor = factor;
-            runtime.registerFunction(0x226EB0u, patch_0x226eb0_car_lod);
+            runtime.registerFunction(0x226EF0u, patch_0x226eb0_car_lod);
             const char* guard = std::getenv("RRV_RR5_CAR_LOD_GUARD");
-            g_carLodGuard = !(guard && guard[0] == '0') && runtime.hasFunction(0x217628u) &&
-                            runtime.hasFunction(0x21E658u);
+            g_carLodGuard = !(guard && guard[0] == '0') && runtime.hasFunction(0x217668u) &&
+                            runtime.hasFunction(0x21E698u);
             if (g_carLodGuard) {
-                g_lodRace217628Orig = runtime.lookupFunction(0x217628u);
-                runtime.registerFunction(0x217628u, patch_0x217628_car_lod_room);
-                g_lodDl21E658Orig = runtime.lookupFunction(0x21E658u);
-                runtime.registerFunction(0x21E658u, patch_0x21e658_car_lod_room);
+                g_lodRace217628Orig = runtime.lookupFunction(0x217668u);
+                runtime.registerFunction(0x217668u, patch_0x217628_car_lod_room);
+                g_lodDl21E658Orig = runtime.lookupFunction(0x21E698u);
+                runtime.registerFunction(0x21E698u, patch_0x21e658_car_lod_room);
             }
             const char* log = std::getenv("RRV_RR5_CAR_LOD_LOG");
             g_carLodLog = log && log[0] && log[0] != '0';
-            if (g_carLodLog && runtime.hasFunction(0x220768u)) {
-                g_lodField220768Orig = runtime.lookupFunction(0x220768u);
-                runtime.registerFunction(0x220768u, patch_0x220768_car_lod_log);
+            if (g_carLodLog && runtime.hasFunction(0x2207A8u)) {
+                g_lodField220768Orig = runtime.lookupFunction(0x2207A8u);
+                runtime.registerFunction(0x2207A8u, patch_0x220768_car_lod_log);
                 std::atexit(rrvCarLodReport);
             }
             std::fprintf(stderr, "[rr5-enhance] car LOD: thresholds x%s (table 0x2F5460, capped at cull distance); "
@@ -3581,15 +3581,15 @@ void registerPatches(PS2Runtime& runtime)
 
     if (const char* e = std::getenv("RRV_RR5_CAR_ZTIE"); e && e[0]) {
         const long units = std::strtol(e, nullptr, 10);
-        if (units >= 1 && units <= 4096 && runtime.hasFunction(0x222D98u) && runtime.hasFunction(0x222AD0u) &&
-            runtime.hasFunction(0x222D60u)) {
+        if (units >= 1 && units <= 4096 && runtime.hasFunction(0x222DD8u) && runtime.hasFunction(0x222B10u) &&
+            runtime.hasFunction(0x222DA0u)) {
             g_carZtieUnits = static_cast<uint32_t>(units);
-            g_ztie222D98Orig = runtime.lookupFunction(0x222D98u);
-            g_ztie222AD0Orig = runtime.lookupFunction(0x222AD0u);
-            g_ztie222D60Orig = runtime.lookupFunction(0x222D60u);
-            runtime.registerFunction(0x222D98u, patch_0x222d98_car_ztie);
-            runtime.registerFunction(0x222AD0u, patch_0x222ad0_car_ztie);
-            runtime.registerFunction(0x222D60u, patch_0x222d60_car_ztie);
+            g_ztie222D98Orig = runtime.lookupFunction(0x222DD8u);
+            g_ztie222AD0Orig = runtime.lookupFunction(0x222B10u);
+            g_ztie222D60Orig = runtime.lookupFunction(0x222DA0u);
+            runtime.registerFunction(0x222DD8u, patch_0x222d98_car_ztie);
+            runtime.registerFunction(0x222B10u, patch_0x222ad0_car_ztie);
+            runtime.registerFunction(0x222DA0u, patch_0x222d60_car_ztie);
             std::atexit(rrvCarZtieReport);
             std::fprintf(stderr, "[rr5-enhance] car depth tie: the car's second layer is drawn %u Z units per 2^20 in "
                                  "front, its environment map twice that (func_227298)\n", g_carZtieUnits);
@@ -3598,17 +3598,17 @@ void registerPatches(PS2Runtime& runtime)
 
     // Before the draw distance, which chains to whatever func_21D0B0 is at that point.
     if (const char* e = std::getenv("RRV_RR5_VISIBILITY_LOG"); e && e[0] && e[0] != '0') {
-        if (runtime.hasFunction(0x21D0B0u)) {
-            g_vis21D0B0Orig = runtime.lookupFunction(0x21D0B0u);
-            runtime.registerFunction(0x21D0B0u, patch_0x21d0b0_visibility_log);
+        if (runtime.hasFunction(0x21D0F0u)) {
+            g_vis21D0B0Orig = runtime.lookupFunction(0x21D0F0u);
+            runtime.registerFunction(0x21D0F0u, patch_0x21d0b0_visibility_log);
             std::fprintf(stderr, "[rr5-vis] logging the scenery visibility choice (func_21D0B0)\n");
         }
     }
 
     if (const char* e = std::getenv("RRV_RR5_VISIBILITY_SIDES"); e && e[0] && e[0] != '0') {
-        if (runtime.hasFunction(0x21D0B0u)) {
-            g_sides21D0B0Orig = runtime.lookupFunction(0x21D0B0u);
-            runtime.registerFunction(0x21D0B0u, patch_0x21d0b0_octant_sides);
+        if (runtime.hasFunction(0x21D0F0u)) {
+            g_sides21D0B0Orig = runtime.lookupFunction(0x21D0F0u);
+            runtime.registerFunction(0x21D0F0u, patch_0x21d0b0_octant_sides);
             std::fprintf(stderr, "[rr5-vis] experiment: the neighbouring octants' scenery blocks are drawn too "
                                  "(func_21D0B0; clipped group)\n");
         }
@@ -3616,12 +3616,12 @@ void registerPatches(PS2Runtime& runtime)
 
     if (const char* e = std::getenv("RRV_RR5_DRAW_DISTANCE"); e && e[0]) {
         const long n = std::strtol(e, nullptr, 10);
-        g_dd21D0B0Orig = runtime.hasFunction(0x21D0B0u) ? runtime.lookupFunction(0x21D0B0u) : nullptr;
+        g_dd21D0B0Orig = runtime.hasFunction(0x21D0F0u) ? runtime.lookupFunction(0x21D0F0u) : nullptr;
         if (g_dd21D0B0Orig && n >= 1) {
             g_ddSections = static_cast<uint32_t>(std::min(n, 32L));
             const char* log = std::getenv("RRV_RR5_DRAW_DISTANCE_LOG");
             g_ddLog = log && log[0] && log[0] != '0';
-            runtime.registerFunction(0x21D0B0u, patch_0x21d0b0_draw_distance);
+            runtime.registerFunction(0x21D0F0u, patch_0x21d0b0_draw_distance);
             std::fprintf(stderr, "[rr5-enhance] draw distance: +%u course sections ahead "
                                  "(visibility lists, func_21D0B0; clipped group)\n", g_ddSections);
         }
@@ -3636,28 +3636,28 @@ void registerPatches(PS2Runtime& runtime)
     }
     if (wsAspect > 0.0f) {
         g_wsFactor = (4.0f / 3.0f) / wsAspect;
-        bool ok = runtime.hasFunction(0x226EB0u);
+        bool ok = runtime.hasFunction(0x226EF0u);
         for (uint32_t i = 0; i < kWsReaderCount; ++i) ok = ok && runtime.hasFunction(kWsReaders[i]);
         if (ok) {
             for (uint32_t i = 0; i < kWsReaderCount; ++i) {
                 g_wsReaderOrig[i] = runtime.lookupFunction(kWsReaders[i]);
                 runtime.registerFunction(kWsReaders[i], kWsReaderPatches[i]);
             }
-            g_wsLodOrig = runtime.lookupFunction(0x226EB0u); // after the car LOD wrapper, if any
-            runtime.registerFunction(0x226EB0u, patch_0x226eb0_ws_lod);
+            g_wsLodOrig = runtime.lookupFunction(0x226EF0u); // after the car LOD wrapper, if any
+            runtime.registerFunction(0x226EF0u, patch_0x226eb0_ws_lod);
             std::fprintf(stderr, "[rr5-enhance] widescreen %s: camera p[0] x%.4f, p[2] x%.4f at %u readers "
                                  "(No.47 mechanism); car LOD sees the original p[0]\n",
                          std::getenv("RRV_RR5_WIDESCREEN"), g_wsFactor, 1.0f / g_wsFactor, kWsReaderCount);
             const char* intro = std::getenv("RRV_RR5_WIDESCREEN_INTRO");
             const char* log = std::getenv("RRV_RR5_WIDESCREEN_LOG");
             g_wsLog = log && log[0] && log[0] != '0';
-            g_wsIntroPath = !(intro && std::strcmp(intro, "gameplay") == 0) && runtime.hasFunction(0x23E3C8u) &&
-                            runtime.hasFunction(0x22CB88u) && runtime.hasFunction(0x23D408u);
+            g_wsIntroPath = !(intro && std::strcmp(intro, "gameplay") == 0) && runtime.hasFunction(0x23ED98u) &&
+                            runtime.hasFunction(0x22CBC8u) && runtime.hasFunction(0x23DDD8u);
             if (g_wsIntroPath) {
-                g_wsAttractOrig = runtime.lookupFunction(0x23E3C8u);
-                runtime.registerFunction(0x23E3C8u, patch_0x23e3c8_ws_attract);
-                g_wsBarsOrig = runtime.lookupFunction(0x23D408u);
-                runtime.registerFunction(0x23D408u, patch_0x23d408_ws_bars);
+                g_wsAttractOrig = runtime.lookupFunction(0x23ED98u);
+                runtime.registerFunction(0x23ED98u, patch_0x23e3c8_ws_attract);
+                g_wsBarsOrig = runtime.lookupFunction(0x23DDD8u);
+                runtime.registerFunction(0x23DDD8u, patch_0x23d408_ws_bars);
                 std::fprintf(stderr, "[rr5-enhance] widescreen intro: attract camera keeps p[0], p[2] and ay x%.4f, "
                                      "no letterbox (func_23E3C8, func_22CB88, func_23D408)\n", 1.0f / g_wsFactor);
                 uint32_t clamps = 0;
@@ -3674,11 +3674,11 @@ void registerPatches(PS2Runtime& runtime)
             }
             // Main-menu character (func_2364F0 -> func_22CB88): registered with widescreen whatever the
             // intro profile; the viewscreen wrapper scales ay for the attract only when g_wsIntroPath.
-            if (runtime.hasFunction(0x22CB88u) && runtime.hasFunction(0x2364F0u)) {
-                g_wsViewScreenOrig = runtime.lookupFunction(0x22CB88u);
-                runtime.registerFunction(0x22CB88u, patch_0x22cb88_ws_viewscreen);
-                g_wsMenuGirlOrig = runtime.lookupFunction(0x2364F0u);
-                runtime.registerFunction(0x2364F0u, patch_0x2364f0_ws_menu_girl);
+            if (runtime.hasFunction(0x22CBC8u) && runtime.hasFunction(0x236E78u)) {
+                g_wsViewScreenOrig = runtime.lookupFunction(0x22CBC8u);
+                runtime.registerFunction(0x22CBC8u, patch_0x22cb88_ws_viewscreen);
+                g_wsMenuGirlOrig = runtime.lookupFunction(0x236E78u);
+                runtime.registerFunction(0x236E78u, patch_0x2364f0_ws_menu_girl);
                 std::fprintf(stderr, "[rr5-enhance] widescreen menu: character view ax x%.4f (func_2364F0, func_22CB88)\n",
                              g_wsFactor);
             }
@@ -3693,14 +3693,14 @@ void registerPatches(PS2Runtime& runtime)
     }
 
     if (const char* e = std::getenv("RRV_RR5_FAST_UNPACK"); e && e[0] && e[0] != '0') {
-        g_unpack221D68Orig = runtime.hasFunction(0x221D68u) ? runtime.lookupFunction(0x221D68u) : nullptr;
+        g_unpack221D68Orig = runtime.hasFunction(0x221DA8u) ? runtime.lookupFunction(0x221DA8u) : nullptr;
         if (g_unpack221D68Orig) {
             g_unpackMode = std::strcmp(e, "verify") == 0 ? 2 : 1;
-            runtime.registerFunction(0x221D68u, patch_0x221d68_fast_unpack);
+            runtime.registerFunction(0x221DA8u, patch_0x221d68_fast_unpack);
             const char* ahead = std::getenv("RRV_RR5_FAST_UNPACK_AHEAD"); // diagnostic: 0 = no worker thread
-            if (!(ahead && ahead[0] == '0') && runtime.hasFunction(0x2C7780u)) {
-                g_unpackCdReadOrig = runtime.lookupFunction(0x2C7780u);
-                runtime.registerFunction(0x2C7780u, patch_0x2c7780_unpack_ahead);
+            if (!(ahead && ahead[0] == '0') && runtime.hasFunction(0x2C9788u)) {
+                g_unpackCdReadOrig = runtime.lookupFunction(0x2C9788u);
+                runtime.registerFunction(0x2C9788u, patch_0x2c7780_unpack_ahead);
             }
             std::fprintf(stderr, "[rr5-enhance] fast unpack: native func_221D68 (%s)\n",
                          g_unpackMode == 2 ? "verify against the original" : "64 + bytes/16 cycles");

@@ -14,13 +14,13 @@ namespace {
 constexpr size_t kHistoryCapacity = 16u;
 constexpr size_t kOwnerFrameCapacity = 8u;
 constexpr uint32_t kTextBegin = 0x00200000u;
-constexpr uint32_t kTextEnd = 0x002e1a10u;
-constexpr uint32_t kVuTextBegin = 0x002e1b00u;
-constexpr uint32_t kVuTextEnd = 0x002e2200u;
+constexpr uint32_t kTextEnd = 0x002e3a50u;
+constexpr uint32_t kVuTextBegin = 0x002e3b00u;
+constexpr uint32_t kVuTextEnd = 0x002e4200u;
 // The bounded slice only needs to distinguish the observed BSS target from
 // executable text.  Keep this exact range recorded by the static census.
-constexpr uint32_t kBssBegin = 0x00335100u;
-constexpr uint32_t kBssEnd = 0x01e49c2cu;
+constexpr uint32_t kBssBegin = 0x0033d900u;
+constexpr uint32_t kBssEnd = 0x01e5242cu;
 
 enum class TargetClass : uint8_t {
     KnownAotEntry,
@@ -423,7 +423,7 @@ uint32_t read32(const uint8_t *rdram, uint32_t address) noexcept {
 TargetClass classify(uint32_t target, bool registered) noexcept {
     // The generated registry covers both function entries and re-entry labels.
     if (registered) {
-        if (target == 0x0021fa00u || target == 0x0021fd40u || target == 0x00258980u)
+        if (target == 0x0021fa40u || target == 0x0021fd80u || target == 0x0025a3a0u)
             return TargetClass::KnownAotReentry;
         return TargetClass::KnownAotEntry;
     }
@@ -560,13 +560,13 @@ void recordChildAllocation(const R5900Context *ctx, uint32_t frameSp, uint32_t r
     }
     if (!slot) {
         g_childFrameOverflow = true;
-        appendChildEvent(childEvent("allocation-untracked", ctx, 0x00258640u, 0u, frameSp, ra));
+        appendChildEvent(childEvent("allocation-untracked", ctx, 0x0025a060u, 0u, frameSp, ra));
         return;
     }
     *slot = {};
     slot->ctx = ctx; slot->generation = nextObservationSequence();
     slot->frameSp = frameSp; slot->slot = frameSp + 0x100u; slot->active = true;
-    slot->allocation = childEvent("allocation", ctx, 0x00258640u, 0u, frameSp, ra, slot);
+    slot->allocation = childEvent("allocation", ctx, 0x0025a060u, 0u, frameSp, ra, slot);
     for (size_t index = 0u; index < kPublishedChildCapacity; ++index) {
         if (publishChild(*slot, index, true)) { slot->publication = index; break; }
     }
@@ -597,10 +597,10 @@ void recordChildReturn(const uint8_t *rdram, const R5900Context *ctx, uint32_t p
     if (!match) {
         // Do not claim a generation completed when the observed post-pop SP
         // cannot identify its allocation. The raw return exposes that boundary.
-        recordChildBoundary("return-unmatched", rdram, ctx, 0x002589b4u, target, postSp, ra);
+        recordChildBoundary("return-unmatched", rdram, ctx, 0x0025a3d4u, target, postSp, ra);
         return;
     }
-    ChildEvent event = childEvent("return", ctx, 0x002589b4u, target, postSp, ra, match);
+    ChildEvent event = childEvent("return", ctx, 0x0025a3d4u, target, postSp, ra, match);
     sampleChildSlot(event, *match, rdram);
     match->active = false;
     event.active = false;
@@ -623,7 +623,7 @@ void recordChildSlotOverlap(const uint8_t *rdram, const R5900Context *ctx,
         }
         const uint32_t slot = frame.slot & PS2_RAM_MASK;
         if (!frame.active || !frame.saved || writeSlot >= slot + 8u || slot >= writeSlot + 8u) continue;
-        ChildEvent event = childEvent("store-2d2c44", ctx, 0x002d2c44u, writeSlot, sp, ra);
+        ChildEvent event = childEvent("store-2d2c44", ctx, 0x002d4c4cu, writeSlot, sp, ra);
         event.ownerCtx = frame.ctx; event.generation = frame.generation;
         event.slot = frame.slot; event.expected = frame.expected; event.active = true;
         event.spMatches = sp == frame.frameSp;
@@ -643,13 +643,13 @@ void recordSavedRaStore(const R5900Context *ctx, uint32_t frameSp, uint32_t inco
     g_savedRa = {true, ctx, frameSp + 0x110u, incomingRa, savedValue, 0u, 0u, 0u};
     ChildFrame *frame = latestChild(ctx, true);
     if (!frame) {
-        appendChildEvent(childEvent("save-untracked", ctx, 0x00258670u, 0u, frameSp, incomingRa));
+        appendChildEvent(childEvent("save-untracked", ctx, 0x0025a090u, 0u, frameSp, incomingRa));
         return;
     }
     frame->slot = frameSp + 0x100u;
     frame->expected = savedValue;
     frame->saved = true;
-    frame->save = childEvent("save", ctx, 0x00258670u, 0u, frameSp, incomingRa, frame);
+    frame->save = childEvent("save", ctx, 0x0025a090u, 0u, frameSp, incomingRa, frame);
     frame->save.observed = savedValue;
     frame->save.slotRead = true;
     updateChildPublication(*frame);
@@ -660,7 +660,7 @@ void recordSavedRaRestore(const R5900Context *ctx, uint32_t frameSp, uint64_t sa
                           uint32_t restoredRa) noexcept {
     for (const ChildFrame &frame : g_childFrames) {
         if (!frame.generation || frame.ctx != ctx) continue;
-        ChildEvent event = childEvent("restore", ctx, 0x00258988u, 0u, frameSp, restoredRa, &frame);
+        ChildEvent event = childEvent("restore", ctx, 0x0025a3a8u, 0u, frameSp, restoredRa, &frame);
         // This operand belongs to the actual restore address, not every candidate slot.
         event.slotRead = frame.slot == frameSp + 0x100u;
         if (event.slotRead) {
@@ -701,11 +701,11 @@ void recordOwnerPrimaryEntry(const R5900Context *ctx, uint32_t preSwitchPc,
 
 void recordOwnerPreempt268b38(const R5900Context *ctx, uint32_t sp,
                               uint32_t ra) noexcept {
-    g_rawPreempt268b38 = {ctx, 0x00268910u, sp, ra, (g_nextRawSequence = nextObservationSequence()), 0x00268b38u};
+    g_rawPreempt268b38 = {ctx, 0x0026a310u, sp, ra, (g_nextRawSequence = nextObservationSequence()), 0x0026a538u};
     OwnerFrame *frame = findOwnerFrame(ctx, sp);
     if (!frame) return;
     // A new taken yield resets only this invocation's handoff relation.
-    frame->preempt268b38 = makeReentryEvent(ctx, 0x00268910u, sp, ra, frame);
+    frame->preempt268b38 = makeReentryEvent(ctx, 0x0026a310u, sp, ra, frame);
     frame->dispatcher268910 = {};
     frame->label268910 = {};
     markRelevant(frame);
@@ -713,7 +713,7 @@ void recordOwnerPreempt268b38(const R5900Context *ctx, uint32_t sp,
 
 void recordDispatcherSelection268910(const R5900Context *ctx, uint32_t sp,
                                      uint32_t ra) noexcept {
-    g_rawDispatcher268910 = {ctx, 0x00268910u, sp, ra, (g_nextRawSequence = nextObservationSequence()), 0x00268910u};
+    g_rawDispatcher268910 = {ctx, 0x0026a310u, sp, ra, (g_nextRawSequence = nextObservationSequence()), 0x0026a310u};
     OwnerFrame *frame = findOwnerFrame(ctx, sp);
     if (frame && (!frame->preempt268b38.valid || frame->label268910.valid)) frame = nullptr;
     // A foreign selected context cannot be paired to its own frame. Attribute
@@ -721,7 +721,7 @@ void recordDispatcherSelection268910(const R5900Context *ctx, uint32_t sp,
     // is defensible and the terminal receipt remains explicitly incomplete.
     if (!frame) frame = solePendingYieldFrame();
     if (!frame) return;
-    frame->dispatcher268910 = makeReentryEvent(ctx, 0x00268910u, sp, ra, frame);
+    frame->dispatcher268910 = makeReentryEvent(ctx, 0x0026a310u, sp, ra, frame);
     markRelevant(frame);
 }
 
@@ -729,9 +729,9 @@ void recordOwnerLabel268910(const R5900Context *ctx, uint32_t preSwitchPc,
                             uint32_t sp, uint32_t ra, uint32_t arrivalSource,
                             const uint8_t *rdram) noexcept {
     g_rawLabel268910 = {ctx, preSwitchPc, sp, ra, (g_nextRawSequence = nextObservationSequence()), arrivalSource};
-    recordChildBoundary("parent-label", rdram, ctx, 0x00268910u, arrivalSource, sp, ra);
+    recordChildBoundary("parent-label", rdram, ctx, 0x0026a310u, arrivalSource, sp, ra);
     OwnerFrame *frame = nullptr;
-    if (arrivalSource == 0x00268910u) {
+    if (arrivalSource == 0x0026a310u) {
         frame = pendingFrameForDispatcherDestination(ctx, sp);
         if (!frame) {
             frame = findOwnerFrame(ctx, sp);
@@ -742,7 +742,7 @@ void recordOwnerLabel268910(const R5900Context *ctx, uint32_t preSwitchPc,
         frame = findOwnerFrame(ctx, sp);
     }
     if (!frame) return;
-    if (arrivalSource != 0x00268910u) {
+    if (arrivalSource != 0x0026a310u) {
         // Ordinary fall-through or a nonpreempted back-edge does not establish
         // a dispatcher handoff, even if this host invocation entered at 268910.
         frame->preempt268b38 = {};
@@ -755,7 +755,7 @@ void recordOwnerLabel268910(const R5900Context *ctx, uint32_t preSwitchPc,
 void clearOwnerActiveFrame(const R5900Context *ctx, uint32_t postPrologueSp) noexcept {
     OwnerFrame *frame = findOwnerFrame(ctx, postPrologueSp, true);
     if (!frame) return;
-    frame->epilogue = makeReentryEvent(ctx, 0x00268bd4u, postPrologueSp, 0u, frame);
+    frame->epilogue = makeReentryEvent(ctx, 0x0026a5d4u, postPrologueSp, 0u, frame);
     frame->active = false;
     markRelevant(frame);
 }
@@ -766,17 +766,17 @@ bool beforeDispatch(PS2Runtime *runtime, uint8_t *rdram, R5900Context *ctx,
     if (registered) {
         g_history.append(target);
         switch (target) {
-        case 0x00258640u: case 0x00258688u: case 0x002586a8u: case 0x002586bcu:
-        case 0x002586d8u: case 0x002586f0u: case 0x002586f8u: case 0x00258720u:
-        case 0x002587b0u: case 0x00258930u: case 0x00258944u: case 0x00258980u:
-        case 0x00258988u: case 0x00268af4u:
+        case 0x0025a060u: case 0x0025a0a8u: case 0x0025a0c8u: case 0x0025a0dcu:
+        case 0x0025a0f8u: case 0x0025a110u: case 0x0025a118u: case 0x0025a140u:
+        case 0x0025a1d0u: case 0x0025a350u: case 0x0025a364u: case 0x0025a3a0u:
+        case 0x0025a3a8u: case 0x0026a4f4u:
             recordChildDispatch(rdram, ctx, target,
                 ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[29], 0)) : 0u,
                 ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[31], 0)) : 0u);
             break;
         default: break;
         }
-        if (target == 0x00268910u) {
+        if (target == 0x0026a310u) {
             const uint32_t ra = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[31], 0)) : 0u;
             const uint32_t sp = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[29], 0)) : 0u;
             recordDispatcherSelection268910(ctx, sp, ra);
@@ -789,13 +789,13 @@ bool beforeDispatch(PS2Runtime *runtime, uint8_t *rdram, R5900Context *ctx,
     if (!g_failureRetained.exchange(true, std::memory_order_acq_rel)) {
         const uint32_t ra = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[31], 0)) : 0u;
         const uint32_t sp = ctx ? static_cast<uint32_t>(_mm_extract_epi32(ctx->r[29], 0)) : 0u;
-        const uint32_t phase = read32(rdram, 0x334e94u);
-        const uint32_t cursor = read32(rdram, 0x3348acu);
+        const uint32_t phase = read32(rdram, 0x33d694u);
+        const uint32_t cursor = read32(rdram, 0x33d0a4u);
         const bool validCursor = cursor != 0u && (cursor & 3u) == 0u &&
             cursor <= 0x01fffff8u;
         const uint32_t script = validCursor ? read32(rdram, cursor) : 0xffffffffu;
         const uint32_t step = validCursor ? read32(rdram, cursor + 4u) : 0xffffffffu;
-        const uint32_t guestField = read32(rdram, 0x346e84u);
+        const uint32_t guestField = read32(rdram, 0x34f684u);
         const TargetClass classification = classify(target, false);
         std::fprintf(stderr,
                      "[m2p-game001:fail-closed] target=%08x current=%08x ra=%08x sp=%08x "

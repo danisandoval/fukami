@@ -1586,7 +1586,7 @@ void PS2Runtime::executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint3
     // directory (game-derived bytes: /tmp-only, never committed).
     static const char *whiteDiagDir = std::getenv("RRV_VU0_WHITE_DIAG");
     const bool isWhiteSite =
-        ctx->pc >= 0x222eb8u && ctx->pc < 0x223e98u; // sub_00222EB8 body
+        ctx->pc >= 0x222ef8u && ctx->pc < 0x223ed8u; // sub_00222EB8 body
     static std::atomic<uint32_t> whiteHits{0u};
     uint32_t whiteHit = 0u;
     const bool whiteDiag = whiteDiagDir && isWhiteSite &&
@@ -2486,7 +2486,7 @@ void PS2Runtime::dispatchLoop(uint8_t *rdram, R5900Context *ctx)
         // (0x1d7be20) is exactly tableBase+349*112. Log every call's a0 (the
         // unmasked index) and its caller (ra) to catch the offending caller
         // and the actual index value live.
-        if (pc == 0x2967B0u)
+        if (pc == 0x298018u)
         {
             static const bool s_cdIndexDiag = [] {
                 const char *v = std::getenv("RRV_CD_INDEX_DIAG");
@@ -2810,8 +2810,8 @@ void PS2Runtime::Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint
             uint32_t st = 0, mask = 0, madr = 0, tadr = 0;
             if (rdram)
             {
-                std::memcpy(&st, rdram + 0x346E84u, 4);
-                std::memcpy(&mask, rdram + 0x346E80u, 4);
+                std::memcpy(&st, rdram + 0x34F684u, 4);
+                std::memcpy(&mask, rdram + 0x34F680u, 4);
             }
             madr = m_memory.readIORegister((vaddr & 0xFFFFF000u) | 0x010u);
             tadr = m_memory.readIORegister((vaddr & 0xFFFFF000u) | 0x030u);
@@ -3148,7 +3148,7 @@ void PS2Runtime::run()
     uint8_t *const perfRdram = m_memory.getRDRAM();
     auto perfReadF32 = [&](uint32_t a) -> float
     { float f; std::memcpy(&f, perfRdram + (a & PS2_RAM_MASK), 4); return f; };
-    const uint32_t PERF_EYE = 0x01e24e80u + 0x30u;
+    const uint32_t PERF_EYE = 0x01e2d680u + 0x30u;
     float perfPrevEye[3]{}; bool perfHaveEye = false;
     double perfPathAccum = 0.0; uint32_t perfCamSamples = 0;
 #endif

@@ -12,10 +12,10 @@
 namespace rrv::m2guest
 {
 constexpr uint64_t kUnknownId = 0u;
-constexpr uint32_t kSourceRangeStart = 0x00347bb0u;
+constexpr uint32_t kSourceRangeStart = 0x003503b0u;
 constexpr uint32_t kSourceRangeBytes = 320u;
-constexpr uint32_t kHelperInput20Address = 0x00346fa0u;
-constexpr uint32_t kHelperInput50Address = 0x00346fd0u;
+constexpr uint32_t kHelperInput20Address = 0x0034f7a0u;
+constexpr uint32_t kHelperInput50Address = 0x0034f7d0u;
 constexpr uint32_t kHelperInputWatchBytes = 8u;
 
 // Serialized through m2causal::event() as fixed-width records 96 onward.

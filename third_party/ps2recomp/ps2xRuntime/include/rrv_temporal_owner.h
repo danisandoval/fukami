@@ -21,7 +21,7 @@ struct TemporalProfile {
     static constexpr uint64_t Smode2 = 3;
     static constexpr uint64_t Syncv = 0x00c7800601a01801ULL;
     static constexpr uint64_t Synch1 = 0x0007f5b61f06f040ULL;
-    static constexpr uint64_t Synch2 = 0x0033a4d8ULL;
+    static constexpr uint64_t Synch2 = 0x00342cd8ULL;
     static constexpr uint64_t Srfsh = 8;
     uint32_t intc_stat;
     uint32_t intc_mask;

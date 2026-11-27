@@ -65,8 +65,8 @@ namespace ps2_diag
     // the upstream sites that DO have PS2Memory (submitGifPacket, VU1 mscal
     // entry). It changes slowly (a scene-level latch), so a coarse mirror is
     // sufficient to gate "what reaches GIF/GS while the car is live".
-    constexpr uint32_t kCarSlotAddr = 0x334E98u;
-    constexpr uint32_t kDemoPhaseAddr = 0x334E94u; // adjacent demo phase word
+    constexpr uint32_t kCarSlotAddr = 0x33D698u;
+    constexpr uint32_t kDemoPhaseAddr = 0x33D694u; // adjacent demo phase word
     inline std::atomic<uint32_t> g_carSlot{0xFFFFFFFFu};
     inline std::atomic<uint32_t> g_demoPhase{0xFFFFFFFFu};
     inline void noteCarSlot(uint32_t v) { g_carSlot.store(v, std::memory_order_relaxed); }

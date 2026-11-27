@@ -694,7 +694,7 @@ void VU1Interpreter::execute(uint8_t *vuCode, uint32_t codeSize,
         const char *v = std::getenv("RRV_P7_FORCE_VF3Z");
         return v && v[0] && v[0] != '0';
     }();
-    if (p7ForceVf3z && !m_isVu0 && memory && memory->read32(0x334E94u) == 7u)
+    if (p7ForceVf3z && !m_isVu0 && memory && memory->read32(0x33D694u) == 7u)
     {
         constexpr uint32_t hardwareBits = 0xbefe203cu;
         std::memcpy(&m_state.vf[3][2], &hardwareBits, sizeof(hardwareBits));
@@ -704,7 +704,7 @@ void VU1Interpreter::execute(uint8_t *vuCode, uint32_t codeSize,
         return v && v[0] && v[0] != '0';
     }();
     static uint32_t p7RunSeq = 0;
-    if (p7RunTrace && !m_isVu0 && memory && memory->read32(0x334E94u) == 7u && p7RunSeq < 4096u)
+    if (p7RunTrace && !m_isVu0 && memory && memory->read32(0x33D694u) == 7u && p7RunSeq < 4096u)
     {
         auto fnv1a = [](const void *ptr, size_t size) {
             const auto *bytes = static_cast<const uint8_t *>(ptr);
@@ -826,7 +826,7 @@ void VU1Interpreter::execute(uint8_t *vuCode, uint32_t codeSize,
     {
         auto &t = rrvVuInTrace();
         if (t.enabled && t.written < t.max &&
-            (t.phase < 0 || (memory && memory->read32(0x334E94u) == (uint32_t)t.phase)))
+            (t.phase < 0 || (memory && memory->read32(0x33D694u) == (uint32_t)t.phase)))
         {
             if (t.log)
                 std::fprintf(t.log, "[rrv-vu1] mscal seq=%u entry=%04x top=%03x itop=%03x\n",
@@ -1273,7 +1273,7 @@ void VU1Interpreter::run(uint8_t *vuCode, uint32_t codeSize,
                 std::memcmp(matrixBefore, m_state.vf[29], sizeof(matrixBefore)) != 0)
             {
                 const auto *matrixAfter = reinterpret_cast<const uint32_t *>(m_state.vf[29]);
-                const uint32_t phase = memory ? memory->read32(0x334E94u) : 0xffffffffu;
+                const uint32_t phase = memory ? memory->read32(0x33D694u) : 0xffffffffu;
                 std::fprintf(stderr,
                              "[vu-matrix-write] phase=%u pc=%04x upper=%08x lower=%08x vi2=%04x "
                              "before=%08x/%08x/%08x/%08x,%08x/%08x/%08x/%08x "
@@ -3690,7 +3690,7 @@ RRV_SIMD_INLINE void VU1Interpreter::execLowerT(uint32_t instr, uint8_t *vuData,
                     std::fprintf(stderr,
                                  "[p7-vu] seq=%u phase=%u entry=%04x pc=%04x addr=%04x "
                                  "bytes=%u nloop=%u flg=%u nreg=%u prim=%03x\n",
-                                 p7Seq++, memory->read32(0x334E94u), m_entryPC,
+                                 p7Seq++, memory->read32(0x33D694u), m_entryPC,
                                  xgkickPc, addr, totalBytes,
                                  static_cast<uint32_t>(firstLo & 0x7FFFu),
                                  static_cast<uint32_t>((firstLo >> 58) & 3u),
@@ -3704,7 +3704,7 @@ RRV_SIMD_INLINE void VU1Interpreter::execLowerT(uint32_t instr, uint8_t *vuData,
             {
                 auto &t = rrvVuInTrace();
                 if (t.enabled && t.written < t.max &&
-                    (t.phase < 0 || (memory && memory->read32(0x334E94u) == (uint32_t)t.phase)))
+                    (t.phase < 0 || (memory && memory->read32(0x33D694u) == (uint32_t)t.phase)))
                 {
                     const uint64_t lo = read64Wrap(addr);
                     const uint32_t kickNloop = static_cast<uint32_t>(lo & 0x7FFFu);
