@@ -13,7 +13,7 @@ to build from source. **The repository contains no game code**: you generate it 
 
 - **macOS:** Xcode with the Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`), CMake ≥ 3.21, Ninja, Python 3.9+,
   Git, and the libraries PCSX2's bridge links, from Homebrew:
-  `brew install cmake ninja pkgconf python sdl3 rapidyaml freetype jpeg-turbo libpng webp lz4 zstd qt`.
+  `brew install cmake ninja pkgconf python sdl3 rapidyaml freetype jpeg-turbo libpng webp lz4 zstd qt plutovg plutosvg shaderc`.
   (CMake names any other missing package when it configures the bridge.)
 - About 4 GB of free disk space for the dependency checkouts and the builds, and a network connection for the first run
   (it clones PCSX2 and sse2neon and downloads SDL and the recompiler's pinned libraries).
@@ -84,7 +84,8 @@ does; without it the build targets the macOS it runs on).
 python3 scripts/package_fukami_app.py --runtime fukami-1.0.0 --zip
 ```
 
-Writes `local/app/<VERSION>/Fukami.app` and a zip (the version comes from the `VERSION` file unless `--version` is given).
+It needs Pillow for the icon (`python3 -m venv build/venv-pkg && build/venv-pkg/bin/pip install pillow`, then run
+the script with `build/venv-pkg/bin/python`). Writes `local/app/<VERSION>/Fukami.app` and a zip (the version comes from the `VERSION` file unless `--version` is given).
 The app is signed ad-hoc; it bundles the libraries from Homebrew that the bridge needs and the licence notices. It
 asks for a CHD on first launch like a release does.
 

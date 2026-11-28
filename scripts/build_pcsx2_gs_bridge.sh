@@ -104,6 +104,10 @@ if [[ $(uname -s) == Darwin ]]; then
         --verify-metal-resources "$metal_resource_dir" \
         --metal-resource-manifest "$metal_resource_manifest"
     cmake_arch_args+=("-DRRV_PCSX2_GS_METAL_RESOURCE_DIR=$metal_resource_dir")
+    # The bridge needs no Qt UI (without this PCSX2 also requires KDDockWidgets), and PCSX2 2.8.2 does not
+    # compile against Homebrew's FFmpeg 9 (AVCodec::pix_fmts is gone); with find_package(FFMPEG) disabled
+    # PCSX2 uses its bundled headers and loads FFmpeg at run time, which the bridge never does.
+    cmake_arch_args+=(-DENABLE_QT_UI=OFF -DCMAKE_DISABLE_FIND_PACKAGE_FFMPEG=ON)
 elif [[ $(uname -s) == Linux ]]; then
     # PCSX2's Linux CI configuration minus Qt (not needed by the bridge) and
     # tests. DISABLE_ADVANCE_SIMD builds the GS in PCSX2's multi-ISA form
